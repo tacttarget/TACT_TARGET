@@ -1422,3 +1422,46 @@ footer p {
     margin-top: 15px;
     color: #B6FF00;
 }
+
+/* =====================================
+   DYNAMIC TACT_TARGET WEBSITE THEME
+===================================== */
+
+body {
+    background-color: var(--site-background, #080808);
+}
+
+.hero h1,
+.eyebrow,
+.download-button > span,
+.social-button:hover,
+.carousel-arrow,
+.template-download-button,
+.creator-dashboard h1 {
+    --site-accent: var(--site-accent-color, #B6FF00);
+}
+
+.hero h1,
+.eyebrow,
+.download-button > span {
+    color: var(--site-accent);
+}
+
+.carousel-arrow,
+.template-download-button {
+    background-color: var(--site-accent);
+}
+
+.social-button:hover {
+    background-color: var(--site-accent);
+    border-color: var(--site-accent);
+}
+
+.template-search input:focus {
+    border-color: var(--site-accent);
+}
+
+.logo-area img,
+.channel-banner img {
+    transition: opacity 0.3s ease;
+}

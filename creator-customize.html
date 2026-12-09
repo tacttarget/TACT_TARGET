@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Website Customization | TACT_TARGET</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="creator-customize.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+</head>
+
+<body>
+
+    <main class="creator-dashboard">
+
+        <h1>TACT_TARGET</h1>
+        <h2>WEBSITE CUSTOMIZATION STUDIO</h2>
+
+        <p id="customizeStatus">Loading customization settings...</p>
+
+        <!-- WEBSITE COLOURS -->
+        <section class="creator-form">
+
+            <h2>WEBSITE COLOURS</h2>
+
+            <label for="backgroundColor">Background Colour</label>
+            <input type="color" id="backgroundColor" value="#0b0b0b">
+
+            <label for="accentColor">Accent Colour</label>
+            <input type="color" id="accentColor" value="#B6FF00">
+
+        </section>
+
+        <!-- WEBSITE BACKGROUND IMAGE -->
+        <section class="creator-form">
+
+            <h2>WEBSITE BACKGROUND IMAGE</h2>
+
+            <label for="backgroundFile">Upload Background Image</label>
+            <input type="file" id="backgroundFile" accept="image/*">
+
+            <div class="image-editor">
+                <img id="backgroundPreview" alt="Background preview">
+            </div>
+
+        </section>
+
+        <!-- WEBSITE LOGO -->
+        <section class="creator-form">
+
+            <h2>WEBSITE LOGO</h2>
+
+            <label for="logoFile">Upload Logo</label>
+            <input type="file" id="logoFile" accept="image/*">
+
+            <div class="image-editor">
+                <img id="logoPreview" alt="Logo preview">
+            </div>
+
+        </section>
+
+        <!-- WEBSITE FAVICON -->
+        <section class="creator-form">
+
+            <h2>WEBSITE FAVICON</h2>
+
+            <label for="faviconFile">Upload Favicon</label>
+            <input type="file" id="faviconFile" accept="image/*">
+
+            <div class="image-editor">
+                <img id="faviconPreview" alt="Favicon preview">
+            </div>
+
+        </section>
+
+        <!-- WEBSITE BANNER -->
+        <section class="creator-form">
+
+            <h2>WEBSITE BANNER</h2>
+
+            <label for="bannerFile">Upload Banner</label>
+            <input type="file" id="bannerFile" accept="image/*">
+
+            <div class="image-editor">
+                <img id="bannerPreview" alt="Banner preview">
+            </div>
+
+        </section>
+
+        <!-- SAVE BUTTON -->
+        <button id="saveSettingsButton">
+            SAVE WEBSITE CHANGES
+        </button>
+
+        <!-- RESET BUTTON -->
+        <button id="resetSettingsButton">
+            RESET TO DEFAULT
+        </button>
+
+        <!-- DASHBOARD BUTTON -->
+        <button onclick="location.href='creator-dashboard.html'">
+            BACK TO DASHBOARD
+        </button>
+
+    </main>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- CROPPER -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+    <!-- CUSTOMIZATION JAVASCRIPT -->
+    <script src="creator-customize.js"></script>
+
+</body>
+
+</html>
