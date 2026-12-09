@@ -23,16 +23,13 @@ glowTitles.forEach(title => {
 
     const titleText = title.textContent.trim();
 
-    // Set title text for spotlight glow
     title.setAttribute("data-text", titleText);
 
-    // Typing animation settings
     title.style.setProperty("--typing-width", `${titleText.length}ch`);
     title.style.setProperty("--typing-steps", titleText.length);
 
     title.classList.add("typing-title");
 
-    // Mouse-following glow
     title.addEventListener("pointermove", event => {
 
         const rect = title.getBoundingClientRect();
@@ -55,10 +52,12 @@ glowTitles.forEach(title => {
 
 });
 
-/* =====================================
-   MOUSE-FOLLOWING SEARCH BAR GLOW
-   WORKS ON TEMPLATE + LEGO PAGES
-===================================== */
+
+
+// =====================================
+// MOUSE-FOLLOWING SEARCH BAR GLOW
+// WORKS ON TEMPLATE + LEGO PAGES
+// =====================================
 
 const searchBars = document.querySelectorAll(".template-search");
 
@@ -89,6 +88,54 @@ searchBars.forEach(searchBar => {
 
 
 // =====================================
+// WATCH & EXPLORE MOUSE-FOLLOWING GLOW
+// =====================================
+
+const videoSection = document.querySelector(".video-section");
+
+if (videoSection) {
+
+    videoSection.addEventListener("pointermove", event => {
+
+        const rect = videoSection.getBoundingClientRect();
+
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        videoSection.style.setProperty("--mouse-x", `${x}px`);
+        videoSection.style.setProperty("--mouse-y", `${y}px`);
+
+    });
+
+}
+
+
+
+// =====================================
+// DOWNLOAD BUTTON MOUSE-FOLLOWING GLOW
+// =====================================
+
+const downloadButtons = document.querySelectorAll(".download-button");
+
+downloadButtons.forEach(button => {
+
+    button.addEventListener("pointermove", event => {
+
+        const rect = button.getBoundingClientRect();
+
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        button.style.setProperty("--mouse-x", `${x}px`);
+        button.style.setProperty("--mouse-y", `${y}px`);
+
+    });
+
+});
+
+
+
+// =====================================
 // CONVERT YOUTUBE DURATION
 // =====================================
 
@@ -107,6 +154,7 @@ function getDurationSeconds(duration) {
     );
 
 }
+
 
 
 // =====================================
@@ -254,6 +302,7 @@ async function loadVideos() {
 }
 
 
+
 // =====================================
 // MOUSE DRAG SCROLLING
 // =====================================
@@ -323,6 +372,7 @@ if (carousel) {
     }, true);
 
 }
+
 
 
 // =====================================
@@ -405,24 +455,16 @@ if (gallerySearch && templateGrid) {
             endIndex
         );
 
-        // Hide every card first
-
         allCards.forEach(card => {
             card.style.display = "none";
         });
-
-        // Show only the current page
 
         visibleCards.forEach(card => {
             card.style.display = "";
         });
 
-        // No results message
-
         noResults.style.display =
             filteredCards.length === 0 ? "block" : "none";
-
-        // Clear old pagination buttons
 
         pagination.innerHTML = "";
 
@@ -518,6 +560,7 @@ if (gallerySearch && templateGrid) {
     renderGallery();
 
 }
+
 
 
 // =====================================

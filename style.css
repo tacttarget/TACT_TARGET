@@ -50,12 +50,37 @@ body {
     align-items: center;
     height: 130px;
     margin-bottom: 35px;
+    padding: 15px 0;
 }
 
-.logo-area img {
+.logo-area img,
+.logo {
+    width: 90px;
+    height: auto;
     max-width: 180px;
     max-height: 120px;
     object-fit: contain;
+}
+
+/* =====================================
+   LOGO FADE-IN ANIMATION
+===================================== */
+
+.logo-area {
+    opacity: 0;
+    animation: logoFadeIn 1s ease forwards;
+}
+
+@keyframes logoFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* =====================================
@@ -75,34 +100,14 @@ body {
 }
 
 .hero h1 {
-    color: #B6FF00;
+    position: relative;
+    display: inline-block;
+    color: var(--site-accent-color, #B6FF00);
     font-size: clamp(42px, 8vw, 85px);
     font-weight: 900;
     letter-spacing: -4px;
-}
-
-/* HERO TITLE GLOW */
-
-.hero h1 {
     text-shadow: none;
     animation: none;
-}
-
-@keyframes titleGlow {
-    from {
-        text-shadow:
-            0 0 5px rgba(182, 255, 0, 0.4),
-            0 0 12px rgba(182, 255, 0, 0.4),
-            0 0 25px rgba(182, 255, 0, 0.3);
-    }
-
-    to {
-        text-shadow:
-            0 0 8px rgba(182, 255, 0, 0.8),
-            0 0 18px rgba(182, 255, 0, 0.7),
-            0 0 35px rgba(182, 255, 0, 0.6),
-            0 0 60px rgba(182, 255, 0, 0.35);
-    }
 }
 
 .subtitle {
@@ -111,7 +116,6 @@ body {
     letter-spacing: 5px;
     margin-top: 15px;
 }
-
 
 /* =====================================
    GALLERY TITLE TYPING INTRO
@@ -123,7 +127,6 @@ body {
     max-width: 100%;
     overflow: hidden;
     white-space: nowrap;
-
     border-right: 4px solid #B6FF00;
 
     animation:
@@ -154,53 +157,37 @@ body {
     }
 }
 
-
-
 /* =====================================
-   MOUSE SPOTLIGHT TITLE - ALL PAGES
+   MOUSE SPOTLIGHT TITLE
 ===================================== */
 
-.hero h1 {
-    position: relative;
-    display: inline-block;
-}
-
 .hero h1.mouse-glow-active::after {
-    opacity: 1;
     content: attr(data-text);
-
     position: absolute;
     inset: 0;
 
     color: #ffffff;
     pointer-events: none;
 
-    
-background: radial-gradient(
-    circle 320px at var(--glow-x, -200px) var(--glow-y, -200px),
-    #ffffff 0%,
-    #D9FF80 20%,
-    #B6FF00 45%,
-    rgba(182, 255, 0, 0.65) 65%,
-    transparent 100%
-);
-
+    background: radial-gradient(
+        circle 320px at var(--glow-x, -200px) var(--glow-y, -200px),
+        #ffffff 0%,
+        #D9FF80 20%,
+        #B6FF00 45%,
+        rgba(182, 255, 0, 0.65) 65%,
+        transparent 100%
+    );
 
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.15s ease;
 }
 
-.hero h1.mouse-glow-active::after {
-    opacity: 1;
-}
-
-
 /* =====================================
-   YOUTUBE-STYLE CHANNEL BANNER
+   YOUTUBE CHANNEL BANNER
 ===================================== */
 
 .channel-banner {
@@ -230,6 +217,13 @@ background: radial-gradient(
 
 .video-section {
     margin-bottom: 100px;
+
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+
+    position: relative;
+    isolation: isolate;
+    border-radius: 20px;
 }
 
 .section-heading {
@@ -240,7 +234,7 @@ background: radial-gradient(
 }
 
 .eyebrow {
-    color: #B6FF00;
+    color: var(--site-accent-color, #B6FF00);
     font-size: 10px;
     letter-spacing: 4px;
     margin-bottom: 10px;
@@ -252,16 +246,20 @@ background: radial-gradient(
     font-weight: 800;
 }
 
-/* CLICKABLE YOUTUBE HEADING */
+/* =====================================
+   YOUTUBE HEADING LINK
+===================================== */
 
 .youtube-heading-link {
     color: white;
     text-decoration: none;
     display: inline-block;
+    position: relative;
 
     transition:
         color 0.3s ease,
-        transform 0.3s ease;
+        transform 0.3s ease,
+        text-shadow 0.3s ease;
 }
 
 .youtube-heading-link span {
@@ -273,6 +271,11 @@ background: radial-gradient(
 .youtube-heading-link:hover {
     color: #B6FF00;
     transform: translateY(-3px);
+
+    text-shadow:
+        0 0 8px rgba(182, 255, 0, 0.8),
+        0 0 18px rgba(182, 255, 0, 0.6),
+        0 0 30px rgba(182, 255, 0, 0.4);
 }
 
 .youtube-heading-link:hover span {
@@ -291,8 +294,8 @@ background: radial-gradient(
 .video-carousel {
     display: flex;
     gap: 22px;
-
     width: 100%;
+
     overflow-x: auto;
     overflow-y: hidden;
 
@@ -320,7 +323,7 @@ background: radial-gradient(
 }
 
 /* =====================================
-   VIDEO CARDS - FIXED HOVER EFFECT
+   VIDEO CARDS
 ===================================== */
 
 .video-card {
@@ -328,12 +331,10 @@ background: radial-gradient(
     min-width: 0;
 
     display: block;
-
     text-decoration: none;
     color: white;
 
     scroll-snap-align: start;
-
     opacity: 0;
 
     animation: videoFadeIn 0.7s ease forwards;
@@ -344,49 +345,22 @@ background: radial-gradient(
         box-shadow 0.35s ease;
 }
 
-/* SAME EFFECT AS DOWNLOAD BUTTON */
-
 .video-card:hover {
     transform: translateY(-7px);
     filter: brightness(1.08);
-
     box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
 }
 
-/* VIDEO CARD FADE-IN */
-
-.video-card:nth-child(1) {
-    animation-delay: 0.1s;
-}
-
-.video-card:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.video-card:nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-.video-card:nth-child(4) {
-    animation-delay: 0.4s;
-}
-
-.video-card:nth-child(5) {
-    animation-delay: 0.5s;
-}
-
-.video-card:nth-child(6) {
-    animation-delay: 0.6s;
-}
+.video-card:nth-child(1) { animation-delay: 0.1s; }
+.video-card:nth-child(2) { animation-delay: 0.2s; }
+.video-card:nth-child(3) { animation-delay: 0.3s; }
+.video-card:nth-child(4) { animation-delay: 0.4s; }
+.video-card:nth-child(5) { animation-delay: 0.5s; }
+.video-card:nth-child(6) { animation-delay: 0.6s; }
 
 @keyframes videoFadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* =====================================
@@ -401,7 +375,6 @@ background: radial-gradient(
     overflow: hidden;
 
     background: #202020;
-
     border: 1px solid #444;
     border-radius: 12px;
 
@@ -416,7 +389,6 @@ background: radial-gradient(
 
 .video-thumbnail img {
     display: block;
-
     width: 100%;
     height: 100%;
 
@@ -434,7 +406,6 @@ background: radial-gradient(
 
 .video-card:hover .video-thumbnail {
     border-color: #B6FF00;
-
     box-shadow: 0 8px 25px rgba(182, 255, 0, 0.12);
 }
 
@@ -462,7 +433,6 @@ background: radial-gradient(
 .carousel-arrow {
     position: absolute;
     top: 90px;
-
     transform: translateY(-50%);
 
     width: 48px;
@@ -471,7 +441,7 @@ background: radial-gradient(
     border: none;
     border-radius: 50%;
 
-    background: #B6FF00;
+    background: var(--site-accent-color, #B6FF00);
     color: #080808;
 
     font-size: 19px;
@@ -482,7 +452,6 @@ background: radial-gradient(
     justify-content: center;
 
     cursor: pointer;
-
     z-index: 5;
 
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
@@ -495,9 +464,7 @@ background: radial-gradient(
 
 .carousel-arrow:hover:not(:disabled) {
     background: #d5ff65;
-
     transform: translateY(-50%) translateY(-5px) scale(1.12);
-
     box-shadow: 0 8px 22px rgba(182, 255, 0, 0.3);
 }
 
@@ -510,13 +477,8 @@ background: radial-gradient(
     cursor: not-allowed;
 }
 
-.left-arrow {
-    left: -18px;
-}
-
-.right-arrow {
-    right: -18px;
-}
+.left-arrow { left: -18px; }
+.right-arrow { right: -18px; }
 
 /* =====================================
    DOWNLOADS
@@ -530,10 +492,20 @@ background: radial-gradient(
     margin-bottom: 30px;
 }
 
+/* =====================================
+   DOWNLOAD BUTTONS
+===================================== */
+
 .download-button {
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+
+    position: relative;
+    isolation: isolate;
+
     background: rgba(15, 15, 15, 0.75);
 
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 12px;
 
     padding: 28px;
@@ -555,11 +527,10 @@ background: radial-gradient(
 
 .download-button:hover {
     background: rgba(20, 20, 20, 0.9);
-    border-color: #B6FF00;
+    border-color: rgba(255, 255, 255, 0.2);
 
-    transform: translateY(-7px);
-
-    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+    transform: translateY(-5px);
+    box-shadow: none;
 }
 
 .download-button small {
@@ -574,8 +545,71 @@ background: radial-gradient(
 }
 
 .download-button > span {
-    color: #B6FF00;
+    color: var(--site-accent-color, #B6FF00);
     font-size: 30px;
+}
+
+/* =====================================
+   MOUSE-FOLLOWING DOWNLOAD BORDER
+===================================== */
+
+.download-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    padding: 1.5px;
+    border-radius: inherit;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+        180px circle at var(--mouse-x) var(--mouse-y),
+        #B6FF00 0%,
+        rgba(182, 255, 0, 0.65) 30%,
+        transparent 75%
+    );
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.download-button:hover::before {
+    opacity: 1;
+}
+
+/* REMOVE OLD UNDERGLOW */
+
+.download-button::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* =====================================
+   HOMEPAGE DOWNLOAD BUTTON LAYOUT
+===================================== */
+
+.download-button-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    width: 100%;
+    margin-top: 25px;
+}
+
+.download-button-row .download-button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    border-radius: 30px;
 }
 
 /* =====================================
@@ -589,9 +623,28 @@ background: radial-gradient(
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 28px;
+
+    opacity: 0;
+    animation: socialFadeIn 1s ease forwards;
+    animation-delay: 0.1s;
+}
+
+@keyframes socialFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .social-button {
+    position: relative;
+    z-index: 1;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -609,7 +662,11 @@ background: radial-gradient(
     font-size: 14px;
     font-weight: 600;
 
-    transition: all 0.25s ease;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.25s ease,
+        color 0.25s ease;
 }
 
 .social-button:hover {
@@ -621,6 +678,36 @@ background: radial-gradient(
     border-color: #B6FF00;
 
     box-shadow: 0 5px 18px rgba(182, 255, 0, 0.2);
+}
+
+/* SOCIAL BUTTON UNDERGLOW */
+
+.social-button::after {
+    content: "";
+    position: absolute;
+
+    left: 15%;
+    right: 15%;
+    bottom: -10px;
+
+    height: 15px;
+
+    background: #B6FF00;
+    filter: blur(15px);
+
+    opacity: 0;
+    transform: scaleX(0.5);
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+
+    z-index: -1;
+}
+
+.social-button:hover::after {
+    opacity: 0.9;
+    transform: scaleX(1.2);
 }
 
 /* =====================================
@@ -641,6 +728,40 @@ section:has(.video-carousel) {
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
 }
 
+/* VIDEO SECTION MOUSE-FOLLOWING BORDER */
+
+.video-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    padding: 1.5px;
+    border-radius: inherit;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+        250px circle at var(--mouse-x) var(--mouse-y),
+        #B6FF00 0%,
+        rgba(182, 255, 0, 0.65) 30%,
+        transparent 75%
+    );
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.video-section:hover::before {
+    opacity: 1;
+}
+
 /* =====================================
    FOOTER
 ===================================== */
@@ -650,7 +771,7 @@ footer {
     margin-top: 80px;
     padding: 50px 0 30px;
 
-    border-top: 1px solid rgba(255,255,255,0.25);
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 footer h3 {
@@ -667,11 +788,475 @@ footer p {
 }
 
 /* =====================================
+   TEMPLATE GALLERY
+===================================== */
+
+.template-gallery {
+    width: 100%;
+}
+
+.template-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.template-card {
+    background: #101010;
+    border: 1px solid rgba(182, 255, 0, 0.12);
+    border-radius: 22px;
+    padding: 18px;
+    overflow: hidden;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.template-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(182, 255, 0, 0.6);
+    box-shadow: 0 12px 30px rgba(182, 255, 0, 0.08);
+}
+
+.template-image,
+.template-video-thumbnail {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #202020;
+    transition: filter 0.3s ease;
+}
+
+.template-card:hover .template-image,
+.template-card:hover .template-video-thumbnail {
+    filter: brightness(1.12);
+}
+
+.template-card h3 {
+    color: white;
+    font-size: 18px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.template-download-button {
+    display: block;
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    padding: 14px;
+
+    background: var(--site-accent-color, #B6FF00);
+    color: black;
+
+    text-align: center;
+    text-decoration: none;
+
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1px;
+
+    border-radius: 10px;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.template-download-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(182, 255, 0, 0.2);
+}
+
+/* TEMPLATE DOWNLOAD BUTTON MOUSE GLOW */
+
+.template-download-button::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+
+    border-radius: inherit;
+
+    background: radial-gradient(
+        circle 100px at var(--button-glow-x, -200px) var(--button-glow-y, -200px),
+        rgba(255, 255, 255, 0.95),
+        rgba(182, 255, 0, 0.9) 25%,
+        rgba(182, 255, 0, 0.35) 55%,
+        transparent 80%
+    );
+
+    opacity: 0;
+    transition: opacity 0.2s ease;
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.template-download-button.button-glow-active::before {
+    opacity: 1;
+}
+
+.template-download-button.button-glow-active {
+    box-shadow: 0 0 18px rgba(182, 255, 0, 0.35);
+}
+
+/* =====================================
+   TEMPLATE SEARCH BAR
+===================================== */
+
+.template-search {
+    width: min(500px, 90%);
+    margin: 30px auto 0;
+
+    position: relative;
+    isolation: isolate;
+
+    border-radius: 50px !important;
+    overflow: visible;
+
+    transition: box-shadow 0.3s ease;
+}
+
+.template-search input {
+    width: 100%;
+    padding: 17px 50px 17px 20px;
+
+    background: #101010;
+
+    border: 1px solid rgba(182, 255, 0, 0.25);
+    border-radius: 50px !important;
+
+    color: white;
+    font-size: 15px;
+    outline: none;
+
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.template-search input:focus {
+    border-color: var(--site-accent-color, #B6FF00);
+    box-shadow: 0 0 15px rgba(182, 255, 0, 0.12);
+}
+
+.template-search input::placeholder {
+    color: #888;
+}
+
+.template-search span {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: #B6FF00;
+    font-size: 27px;
+
+    pointer-events: none;
+}
+
+/* SEARCH BAR MOUSE GLOW */
+
+.template-search::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+
+    border-radius: 50px !important;
+
+    background: radial-gradient(
+        circle 100px at var(--search-glow-x, -200px) var(--search-glow-y, -200px),
+        rgba(182, 255, 0, 0.9),
+        rgba(182, 255, 0, 0.35) 45%,
+        transparent 75%
+    );
+
+    opacity: 0;
+    transition: opacity 0.25s ease;
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.template-search.search-glow-active::before {
+    opacity: 1;
+}
+
+.template-search.search-glow-active {
+    box-shadow: 0 0 18px rgba(182, 255, 0, 0.2);
+}
+
+/* =====================================
+   BACK TO HOME BUTTON
+===================================== */
+
+.back-home-button {
+    position: fixed !important;
+    top: 25px;
+    left: 25px;
+    z-index: 9999;
+
+    isolation: isolate;
+    overflow: visible;
+
+    display: inline-block;
+
+    padding: 12px 20px;
+
+    background: #101010;
+    color: white;
+
+    border: 1px solid rgba(182, 255, 0, 0.3);
+    border-radius: 12px;
+
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    transition:
+        all 0.3s ease;
+}
+
+.back-home-button:hover {
+    background: #B6FF00;
+    color: black;
+    border-color: #B6FF00;
+
+    transform: translateY(-5px);
+
+    box-shadow: 0 8px 20px rgba(182, 255, 0, 0.15);
+}
+
+/* BACK HOME MOUSE-FOLLOWING BORDER */
+
+.back-home-button::after {
+    display: none !important;
+}
+
+.back-home-button::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+
+    border-radius: inherit;
+
+    background: radial-gradient(
+        circle 100px at var(--home-glow-x, -200px) var(--home-glow-y, -200px),
+        rgba(255, 255, 255, 0.9),
+        rgba(182, 255, 0, 0.9) 25%,
+        rgba(182, 255, 0, 0.35) 55%,
+        transparent 80%
+    );
+
+    opacity: 0;
+    transition: opacity 0.2s ease;
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.back-home-button.home-glow-active::before {
+    opacity: 1;
+}
+
+.back-home-button.home-glow-active {
+    box-shadow: 0 0 18px rgba(182, 255, 0, 0.2);
+}
+
+/* =====================================
+   CREATOR MODE
+===================================== */
+
+.creator-dashboard,
+.creator-login {
+    width: 90%;
+    max-width: 1000px;
+    margin: 80px auto;
+
+    color: white;
+    text-align: center;
+}
+
+.creator-dashboard h1,
+.creator-login h1 {
+    color: #B6FF00;
+    font-size: 42px;
+    margin-bottom: 15px;
+
+    text-shadow: 0 0 20px rgba(182, 255, 0, 0.35);
+}
+
+.creator-dashboard h2,
+.creator-login h2 {
+    margin: 25px 0;
+    letter-spacing: 3px;
+}
+
+.creator-form,
+.creator-list {
+    background: #151515;
+    padding: 30px;
+
+    border: 1px solid #333;
+    border-radius: 18px;
+
+    margin: 30px 0;
+}
+
+.creator-form input:not([type="checkbox"]),
+.creator-form textarea,
+.creator-login input {
+    display: block;
+    width: 100%;
+
+    padding: 15px;
+    margin: 15px 0;
+
+    border: 1px solid #444;
+    border-radius: 30px;
+
+    background: #222;
+    color: white;
+
+    outline: none;
+}
+
+.creator-form textarea {
+    min-height: 120px;
+    border-radius: 15px;
+    resize: vertical;
+}
+
+.creator-form input:focus,
+.creator-form textarea:focus,
+.creator-login input:focus {
+    border-color: #B6FF00;
+    box-shadow: 0 0 15px rgba(182, 255, 0, 0.25);
+}
+
+.creator-dashboard button,
+.creator-login button {
+    padding: 13px 25px;
+    margin: 10px;
+
+    border: 1px solid #B6FF00;
+    border-radius: 30px;
+
+    background: transparent;
+    color: #B6FF00;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.creator-dashboard button:hover,
+.creator-login button:hover {
+    background: #B6FF00;
+    color: black;
+
+    box-shadow: 0 0 20px rgba(182, 255, 0, 0.5);
+}
+
+.creator-template-card,
+.creator-lego-card {
+    background: #202020;
+
+    border: 1px solid #333;
+    border-radius: 15px;
+
+    padding: 20px;
+    margin: 15px 0;
+
+    text-align: left;
+}
+
+.creator-template-card h3,
+.creator-lego-card h3 {
+    color: #B6FF00;
+    margin-bottom: 10px;
+}
+
+.creator-template-card p,
+.creator-lego-card p {
+    margin: 8px 0;
+    color: #ccc;
+}
+
+#templateMessage,
+#legoMessage,
+#loginMessage,
+#creatorStatus {
+    margin-top: 15px;
+    color: #B6FF00;
+}
+
+/* =====================================
+   DYNAMIC WEBSITE THEME
+===================================== */
+
+body {
+    background-color: var(--site-background, #080808);
+}
+
+.hero h1,
+.eyebrow,
+.download-button > span,
+.social-button:hover,
+.carousel-arrow,
+.template-download-button,
+.creator-dashboard h1 {
+    --site-accent: var(--site-accent-color, #B6FF00);
+}
+
+.hero h1,
+.eyebrow,
+.download-button > span {
+    color: var(--site-accent);
+}
+
+.carousel-arrow,
+.template-download-button {
+    background-color: var(--site-accent);
+}
+
+.social-button:hover {
+    background-color: var(--site-accent);
+    border-color: var(--site-accent);
+}
+
+.template-search input:focus {
+    border-color: var(--site-accent);
+}
+
+.logo-area img,
+.channel-banner img {
+    transition: opacity 0.3s ease;
+}
+
+/* =====================================
+   RESPONSIVE GALLERY
+===================================== */
+
+@media (max-width: 900px) {
+    .template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =====================================
    MOBILE RESPONSIVE
 ===================================== */
 
 @media (max-width: 768px) {
-
     .channel-banner {
         height: 120px;
     }
@@ -681,11 +1266,9 @@ footer p {
         margin: 30px 12px;
         border-radius: 18px;
     }
-
 }
 
 @media (max-width: 600px) {
-
     .homepage {
         padding: 30px 18px;
     }
@@ -731,6 +1314,24 @@ footer p {
         font-size: 12px;
     }
 
+    .template-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .template-card {
+        padding: 14px;
+    }
+
+    .back-home-button {
+        top: 15px;
+        left: 15px;
+        padding: 10px 14px;
+        font-size: 10px;
+    }
+
+    .download-button-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* =====================================
@@ -738,7 +1339,6 @@ footer p {
 ===================================== */
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
@@ -750,718 +1350,4 @@ footer p {
         animation: none;
         opacity: 1;
     }
-
-}
-
-/* TEMPLATE GALLERY */
-
-.template-gallery {
-    width: 100%;
-}
-
-.template-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
-    margin-top: 35px;
-}
-
-.template-card {
-    background: #101010;
-    border: 1px solid rgba(182, 255, 0, 0.12);
-    border-radius: 22px;
-    padding: 18px;
-    overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease,
-                border-color 0.3s ease;
-}
-
-.template-card:hover {
-    transform: translateY(-7px);
-    border-color: rgba(182, 255, 0, 0.6);
-    box-shadow: 0 12px 30px rgba(182, 255, 0, 0.08);
-}
-
-.template-image,
-.template-video-thumbnail {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: 14px;
-    background: #202020;
-    transition: filter 0.3s ease;
-}
-
-.template-card:hover .template-image,
-.template-card:hover .template-video-thumbnail {
-    filter: brightness(1.12);
-}
-
-.template-card h3 {
-    color: white;
-    font-size: 18px;
-    margin: 20px 0;
-    text-align: left;
-}
-
-.template-download-button {
-    display: block;
-    width: 100%;
-    padding: 14px;
-    background: #B6FF00;
-    color: black;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 1px;
-    border-radius: 10px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.template-download-button:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(182, 255, 0, 0.2);
-}
-
-/* RESPONSIVE GALLERY */
-
-@media (max-width: 900px) {
-    .template-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .template-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .template-card {
-        padding: 14px;
-    }
-}
-
-/* TEMPLATE SEARCH BAR */
-
-.template-search {
-    width: min(500px, 90%);
-    margin: 30px auto 0;
-    position: relative;
-}
-
-.template-search input {
-    width: 100%;
-    padding: 17px 50px 17px 20px;
-    background: #101010;
-    border: 1px solid rgba(182, 255, 0, 0.25);
-    border-radius: 15px;
-    color: white;
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.3s ease,
-                box-shadow 0.3s ease;
-}
-
-.template-search input:focus {
-    border-color: #B6FF00;
-    box-shadow: 0 0 15px rgba(182, 255, 0, 0.12);
-}
-
-.template-search input::placeholder {
-    color: #888;
-}
-
-.template-search span {
-    position: absolute;
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #B6FF00;
-    font-size: 27px;
-    pointer-events: none;
-}
-
-/* BACK TO HOME BUTTON */
-
-.back-home-button {
-    position: absolute;
-    top: 25px;
-    left: 25px;
-
-    display: inline-block;
-    padding: 12px 20px;
-
-    background: #101010;
-    color: white;
-
-    border: 1px solid rgba(182, 255, 0, 0.3);
-    border-radius: 12px;
-
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
-
-    transition: all 0.3s ease;
-}
-
-.back-home-button:hover {
-    background: #B6FF00;
-    color: black;
-    border-color: #B6FF00;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(182, 255, 0, 0.15);
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-    .back-home-button {
-        top: 15px;
-        left: 15px;
-        padding: 10px 14px;
-        font-size: 10px;
-    }
-}
-
-/* HOMEPAGE DOWNLOAD BUTTONS */
-.download-button-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    width: 100%;
-    margin-top: 25px;
-}
-
-.download-button-row .download-button {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    border-radius: 30px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.download-button-row .download-button:hover {
-    transform: translateY(-5px);
-}
-
-/* MOBILE LAYOUT */
-@media (max-width: 600px) {
-    .download-button-row {
-        grid-template-columns: 1fr;
-    }
-}
-.logo-area {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px 0;
-}
-
-.logo {
-    width: 90px;
-    height: auto;
-    object-fit: contain;
-}
-/* =====================================
-   LOGO FADE-IN ANIMATION
-   WORKS ON ALL THREE PAGES
-===================================== */
-
-.logo-area {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px 0;
-
-    opacity: 0;
-    animation: logoFadeIn 1s ease forwards;
-}
-
-.logo {
-    width: 90px;
-    height: auto;
-    object-fit: contain;
-}
-
-/* FADE-IN EFFECT */
-@keyframes logoFadeIn {
-
-    from {
-        opacity: 0;
-        transform: translateY(-20px) scale(0.95);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-
-}
-
-/* =====================================
-   SOCIAL MEDIA BUTTON FADE-IN
-===================================== */
-
-.social-links {
-    opacity: 0;
-    animation: socialFadeIn 1s ease forwards;
-    animation-delay: 0.1s;
-}
-
-@keyframes socialFadeIn {
-
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-}
-
-/* INDIVIDUAL BUTTON HOVER EFFECT */
-.social-button {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.social-button:hover {
-    transform: translateY(-5px);
-}
-
-/* =====================================
-   SOCIAL BUTTON UNDERGLOW EFFECT
-===================================== */
-
-.social-button {
-    position: relative;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    z-index: 1;
-}
-
-/* GLOW UNDER THE BUTTON */
-.social-button::after {
-    content: "";
-    position: absolute;
-
-    left: 15%;
-    right: 15%;
-    bottom: -10px;
-
-    height: 15px;
-
-    background: #B6FF00;
-    filter: blur(15px);
-
-    opacity: 0;
-    transform: scaleX(0.5);
-
-    transition: opacity 0.3s ease, transform 0.3s ease;
-
-    z-index: -1;
-}
-
-/* HOVER EFFECT */
-.social-button:hover {
-    transform: translateY(-5px);
-}
-
-.social-button:hover::after {
-    opacity: 0.9;
-    transform: scaleX(1.2);
-}
-
-/* =====================================
-   DOWNLOAD BUTTON UNDERGLOW EFFECT
-===================================== */
-
-.download-button {
-    position: relative;
-    z-index: 1;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* GLOW UNDER THE BUTTON */
-.download-button::after {
-    content: "";
-    position: absolute;
-
-    left: 15%;
-    right: 15%;
-    bottom: -10px;
-
-    height: 15px;
-
-    background: #000000;
-    filter: blur(15px);
-
-    opacity: 0;
-    transform: scaleX(0.5);
-
-    transition: opacity 0.3s ease, transform 0.3s ease;
-
-    z-index: -1;
-}
-
-/* HOVER EFFECT */
-.download-button:hover {
-    transform: translateY(-5px);
-}
-
-.download-button:hover::after {
-    opacity: 0.9;
-    transform: scaleX(1.2);
-}
-
-/* =====================================
-   MOUSE-FOLLOWING SEARCH BAR GLOW
-   TEMPLATE + LEGO PAGES
-===================================== */
-
-.template-search {
-    position: relative;
-    isolation: isolate;
-    border-radius: 30px;
-    transition: box-shadow 0.3s ease;
-}
-
-/* MOUSE-FOLLOWING GLOW */
-.template-search::before {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-
-    background: radial-gradient(
-        circle 100px at var(--search-glow-x, -200px) var(--search-glow-y, -200px),
-        rgba(182, 255, 0, 0.9),
-        rgba(182, 255, 0, 0.35) 45%,
-        transparent 75%
-    );
-
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.template-search.search-glow-active::before {
-    opacity: 1;
-}
-
-/* SOFT OUTER GLOW */
-.template-search.search-glow-active {
-    box-shadow: 0 0 18px rgba(182, 255, 0, 0.2);
-}
-
-/* =====================================
-   FULLY ROUNDED SEARCH BAR
-   TEMPLATE + LEGO PAGES
-===================================== */
-
-.template-search {
-    border-radius: 50px !important;
-    overflow: visible;
-}
-
-/* ROUND THE INPUT ITSELF */
-.template-search input {
-    border-radius: 50px !important;
-}
-
-/* KEEP THE GLOW ROUNDED */
-.template-search::before {
-    border-radius: 50px !important;
-}
-/* BACK TO HOME BUTTON - NEON UNDERGLOW */
-.back-home-button {
-    position: relative;
-    z-index: 1;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.back-home-button::after {
-    content: "";
-    position: absolute;
-    left: 15%;
-    right: 15%;
-    bottom: -10px;
-    height: 15px;
-    background: #B6FF00;
-    filter: blur(15px);
-    opacity: 0;
-    transform: scaleX(0.5);
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.back-home-button:hover {
-    transform: translateY(-5px);
-}
-
-.back-home-button:hover::after {
-    opacity: 0.9;
-    transform: scaleX(1.2);
-}/* LATEST VIDEOS HEADING - NEON GLOW */
-
-.youtube-heading-link {
-    position: relative;
-    display: inline-block;
-    transition: transform 0.3s ease, text-shadow 0.3s ease;
-}
-
-.youtube-heading-link:hover {
-    transform: translateY(-3px);
-    text-shadow:
-        0 0 8px rgba(182, 255, 0, 0.8),
-        0 0 18px rgba(182, 255, 0, 0.6),
-        0 0 30px rgba(182, 255, 0, 0.4);
-}
-/* =====================================
-   TEMPLATE + LEGO DOWNLOAD BUTTON
-   MOUSE-FOLLOWING NEON GLOW
-===================================== */
-
-.template-download-button {
-    position: relative;
-    isolation: isolate;
-    overflow: visible;
-}
-
-.template-download-button::before {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-    background: radial-gradient(
-        circle 100px at var(--button-glow-x, -200px) var(--button-glow-y, -200px),
-        rgba(255, 255, 255, 0.95),
-        rgba(182, 255, 0, 0.9) 25%,
-        rgba(182, 255, 0, 0.35) 55%,
-        transparent 80%
-    );
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.template-download-button.button-glow-active::before {
-    opacity: 1;
-}
-
-.template-download-button.button-glow-active {
-    box-shadow: 0 0 18px rgba(182, 255, 0, 0.35);
-}
-/* BACK TO HOME - FIXED ON SCREEN */
-
-.back-home-button {
-    position: fixed !important;
-    top: 25px;
-    left: 25px;
-    z-index: 9999;
-}
-/* =====================================
-   BACK TO HOME - MOUSE-FOLLOWING BORDER GLOW
-===================================== */
-
-.back-home-button {
-    position: fixed !important;
-    top: 25px;
-    left: 25px;
-    z-index: 9999;
-    isolation: isolate;
-    overflow: visible;
-}
-
-.back-home-button::after {
-    display: none !important;
-}
-
-.back-home-button::before {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-
-    background: radial-gradient(
-        circle 100px at var(--home-glow-x, -200px) var(--home-glow-y, -200px),
-        rgba(255, 255, 255, 0.9),
-        rgba(182, 255, 0, 0.9) 25%,
-        rgba(182, 255, 0, 0.35) 55%,
-        transparent 80%
-    );
-
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.back-home-button.home-glow-active::before {
-    opacity: 1;
-}
-
-.back-home-button.home-glow-active {
-    box-shadow: 0 0 18px rgba(182, 255, 0, 0.2);
-}
-
-/* =====================================
-   TACT_TARGET CREATOR MODE
-===================================== */
-
-.creator-dashboard,
-.creator-login {
-    width: 90%;
-    max-width: 1000px;
-    margin: 80px auto;
-    color: white;
-    text-align: center;
-}
-
-.creator-dashboard h1,
-.creator-login h1 {
-    color: #B6FF00;
-    font-size: 42px;
-    margin-bottom: 15px;
-    text-shadow: 0 0 20px rgba(182, 255, 0, 0.35);
-}
-
-.creator-dashboard h2,
-.creator-login h2 {
-    margin: 25px 0;
-    letter-spacing: 3px;
-}
-
-.creator-form,
-.creator-list {
-    background: #151515;
-    padding: 30px;
-    border: 1px solid #333;
-    border-radius: 18px;
-    margin: 30px 0;
-}
-
-.creator-form input:not([type="checkbox"]),
-.creator-form textarea,
-.creator-login input {
-    display: block;
-    width: 100%;
-    padding: 15px;
-    margin: 15px 0;
-    border: 1px solid #444;
-    border-radius: 30px;
-    background: #222;
-    color: white;
-    outline: none;
-}
-
-.creator-form textarea {
-    min-height: 120px;
-    border-radius: 15px;
-    resize: vertical;
-}
-
-.creator-form input:focus,
-.creator-form textarea:focus,
-.creator-login input:focus {
-    border-color: #B6FF00;
-    box-shadow: 0 0 15px rgba(182, 255, 0, 0.25);
-}
-
-.creator-dashboard button,
-.creator-login button {
-    padding: 13px 25px;
-    margin: 10px;
-    border: 1px solid #B6FF00;
-    border-radius: 30px;
-    background: transparent;
-    color: #B6FF00;
-    cursor: pointer;
-    transition: 0.3s ease;
-}
-
-.creator-dashboard button:hover,
-.creator-login button:hover {
-    background: #B6FF00;
-    color: black;
-    box-shadow: 0 0 20px rgba(182, 255, 0, 0.5);
-}
-
-.creator-template-card,
-.creator-lego-card {
-    background: #202020;
-    border: 1px solid #333;
-    border-radius: 15px;
-    padding: 20px;
-    margin: 15px 0;
-    text-align: left;
-}
-
-.creator-template-card h3,
-.creator-lego-card h3 {
-    color: #B6FF00;
-    margin-bottom: 10px;
-}
-
-.creator-template-card p,
-.creator-lego-card p {
-    margin: 8px 0;
-    color: #ccc;
-}
-
-#templateMessage,
-#legoMessage,
-#loginMessage,
-#creatorStatus {
-    margin-top: 15px;
-    color: #B6FF00;
-}
-
-/* =====================================
-   DYNAMIC TACT_TARGET WEBSITE THEME
-===================================== */
-
-body {
-    background-color: var(--site-background, #080808);
-}
-
-.hero h1,
-.eyebrow,
-.download-button > span,
-.social-button:hover,
-.carousel-arrow,
-.template-download-button,
-.creator-dashboard h1 {
-    --site-accent: var(--site-accent-color, #B6FF00);
-}
-
-.hero h1,
-.eyebrow,
-.download-button > span {
-    color: var(--site-accent);
-}
-
-.carousel-arrow,
-.template-download-button {
-    background-color: var(--site-accent);
-}
-
-.social-button:hover {
-    background-color: var(--site-accent);
-    border-color: var(--site-accent);
-}
-
-.template-search input:focus {
-    border-color: var(--site-accent);
-}
-
-.logo-area img,
-.channel-banner img {
-    transition: opacity 0.3s ease;
 }
