@@ -844,6 +844,28 @@ footer p {
     text-align: left;
 }
 
+/* =====================================
+   TEMPLATE ACTION BUTTON LAYOUT
+===================================== */
+
+.template-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.template-action-buttons .template-download-button {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 0;
+    text-align: center;
+}
+
+/* =====================================
+   TEMPLATE DOWNLOAD BUTTON
+===================================== */
+
 .template-download-button {
     display: block;
     position: relative;

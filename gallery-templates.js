@@ -49,6 +49,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             card.appendChild(description);
         }
 
+        // BUTTON CONTAINER
+        const buttonContainer = document.createElement("div");
+        buttonContainer.className = "template-action-buttons";
+
         if (template.download_url) {
             const download = document.createElement("a");
             download.href = template.download_url;
@@ -56,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             download.textContent = "DOWNLOAD FILE ↗";
             download.target = "_blank";
             download.rel = "noopener noreferrer";
-            card.appendChild(download);
+            buttonContainer.appendChild(download);
         }
 
         if (template.video_url) {
@@ -66,7 +70,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             video.textContent = "WATCH VIDEO ↗";
             video.target = "_blank";
             video.rel = "noopener noreferrer";
-            card.appendChild(video);
+            buttonContainer.appendChild(video);
+        }
+
+        if (buttonContainer.children.length > 0) {
+            card.appendChild(buttonContainer);
         }
 
         templateGrid.appendChild(card);
