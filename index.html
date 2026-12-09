@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TACT_TARGET | Official Website</title>
+
+    <!-- WEBSITE FAVICON -->
+    <link rel="icon" type="image/png" href="logo curved.png">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- GOOGLE FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="homepage">
+
+        <!-- TOP CHANNEL BANNER -->
+        <div class="channel-banner">
+            <img src="Untitled5_20260808080740.jpg"
+                 alt="TACT_TARGET Channel Banner">
+        </div>
+
+        <!-- LOGO -->
+        <header class="logo-area">
+            <img src="logo curved.png"
+                 alt="TACT_TARGET Logo"
+                 class="logo">
+        </header>
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <p class="welcome-text">WELCOME TO</p>
+
+            <h1 class="home-title">TACT_TARGET</h1>
+
+            <p class="tagline">
+                CRAFTING • BUILDING • CREATIVITY
+            </p>
+
+            <!-- SOCIAL LINKS -->
+            <div class="social-links">
+
+                <a href="https://youtube.com/@tact_target"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="social-button youtube">
+                    YouTube
+                </a>
+
+                <a href="https://whatsapp.com/channel/0029Vb5jeBpBqbrFEOSwYO1K"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="social-button whatsapp">
+                    WhatsApp Channel
+                </a>
+
+                <a href="https://www.instagram.com/thinuka_u?cnvx=MWlpZTdhN3NjMXgxaQ=="
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="social-button instagram">
+                    Instagram
+                </a>
+
+                <a href="https://www.tiktok.com/@tact_target?_r=1&_t=ZS-9C4oMgfyIOD"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="social-button tiktok">
+                    TikTok
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- LATEST VIDEOS -->
+        <section class="video-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="eyebrow">WATCH & EXPLORE</p>
+
+                    <h2>
+                        <a href="https://www.youtube.com/@tact_target"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="youtube-heading-link">
+                            Latest Videos <span>↗</span>
+                        </a>
+                    </h2>
+                </div>
+
+            </div>
+
+            <!-- VIDEO CAROUSEL -->
+            <div class="carousel-wrapper">
+
+                <!-- LEFT ARROW -->
+                <button class="carousel-arrow left-arrow"
+                        id="previousVideos"
+                        aria-label="Previous videos">
+                    &#10094;
+                </button>
+
+                <!-- VIDEO CARDS LOAD HERE -->
+                <div class="video-carousel">
+                    <p class="loading-text">
+                        Loading latest videos...
+                    </p>
+                </div>
+
+                <!-- RIGHT ARROW -->
+                <button class="carousel-arrow right-arrow"
+                        id="nextVideos"
+                        aria-label="Next videos">
+                    &#10095;
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- DOWNLOAD PAGES -->
+        <section class="downloads">
+
+            <p class="eyebrow">EXPLORE OUR COLLECTION</p>
+
+            <h2>What are you looking for?</h2>
+
+            <div class="download-button-row">
+
+                <a href="templates.html" class="download-button">
+                    <div>
+                        <small>DOWNLOAD LIBRARY</small>
+                        <h3>BROWSER TEMPLATES</h3>
+                    </div>
+                    <span>↗</span>
+                </a>
+
+                <a href="lego.html" class="download-button">
+                    <div>
+                        <small>BUILD SOMETHING</small>
+                        <h3>LEGO MOCs</h3>
+                    </div>
+                    <span>↗</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <h3>TACTTARGET</h3>
+            <p>CRAFTING • BUILDING • CREATIVITY</p>
+            <p>© 2026 TactTarget. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="script.js"></script>
+
+    <!-- CAROUSEL CONTROLS -->
+    <script>
+    (() => {
+
+        const carousel = document.querySelector(".video-carousel");
+        const previousButton = document.getElementById("previousVideos");
+        const nextButton = document.getElementById("nextVideos");
+
+        if (!carousel || !previousButton || !nextButton) return;
+
+        function scrollVideos(direction) {
+
+            const firstCard = carousel.querySelector(".video-card");
+
+            const cardWidth = firstCard
+                ? firstCard.getBoundingClientRect().width + 22
+                : 332;
+
+            carousel.scrollBy({
+                left: direction * cardWidth * 2,
+                behavior: "smooth"
+            });
+
+        }
+
+        previousButton.addEventListener("click", () => {
+            scrollVideos(-1);
+        });
+
+        nextButton.addEventListener("click", () => {
+            scrollVideos(1);
+        });
+
+        function updateArrows() {
+
+            const maxScroll =
+                carousel.scrollWidth - carousel.clientWidth;
+
+            previousButton.disabled = carousel.scrollLeft <= 2;
+
+            nextButton.disabled =
+                carousel.scrollLeft >= maxScroll - 2 ||
+                maxScroll <= 0;
+
+        }
+
+        carousel.addEventListener("scroll", updateArrows);
+        window.addEventListener("resize", updateArrows);
+
+        const observer = new MutationObserver(() => {
+            requestAnimationFrame(updateArrows);
+        });
+
+        observer.observe(carousel, {
+            childList: true
+        });
+
+        window.addEventListener("load", updateArrows);
+
+        requestAnimationFrame(updateArrows);
+
+    })();
+
+    // MOUSE DRAGGING
+    (() => {
+
+        const carousel = document.querySelector(".video-carousel");
+
+        if (!carousel) return;
+
+        let isDragging = false;
+        let startX = 0;
+        let startScroll = 0;
+        let moved = false;
+
+        carousel.addEventListener("mousedown", event => {
+
+            if (event.button !== 0) return;
+
+            isDragging = true;
+            moved = false;
+
+            startX = event.pageX;
+            startScroll = carousel.scrollLeft;
+
+            carousel.classList.add("dragging");
+
+        });
+
+        window.addEventListener("mousemove", event => {
+
+            if (!isDragging) return;
+
+            const distance = event.pageX - startX;
+
+            if (Math.abs(distance) > 4) {
+                moved = true;
+            }
+
+            carousel.scrollLeft = startScroll - distance;
+
+        });
+
+        window.addEventListener("mouseup", () => {
+
+            isDragging = false;
+            carousel.classList.remove("dragging");
+
+        });
+
+        carousel.addEventListener("click", event => {
+
+            if (moved) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                moved = false;
+
+            }
+
+        }, true);
+
+        carousel.addEventListener("dragstart", event => {
+            event.preventDefault();
+        });
+
+    })();
+
+    // MOUSE-FOLLOWING TITLE GLOW
+    (() => {
+
+        const title = document.querySelector(".hero h1");
+
+        if (!title) return;
+
+        title.setAttribute("data-text", title.textContent.trim());
+
+        title.addEventListener("pointermove", event => {
+
+            const rect = title.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            title.style.setProperty("--glow-x", x + "px");
+            title.style.setProperty("--glow-y", y + "px");
+
+            title.classList.add("mouse-glow-active");
+
+        });
+
+        title.addEventListener("pointerleave", () => {
+
+            title.classList.remove("mouse-glow-active");
+
+        });
+
+    })();
+
+    </script>
+
+</body>
+</html>
