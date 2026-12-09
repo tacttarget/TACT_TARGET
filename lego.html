@@ -8,13 +8,9 @@
 
     <title>LEGO MOC Gallery | TACT_TARGET</title>
 
-    <!-- WEBSITE FAVICON -->
     <link rel="icon" type="image/png" href="logo curved.png">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- GOOGLE FONT -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 
@@ -66,49 +62,9 @@
 
             <h2>Available LEGO MOCs</h2>
 
-            <div class="template-grid">
+            <div class="template-grid" id="legoGrid">
 
-                <!-- LEGO MOC 01 -->
-                <article class="template-card">
-
-                    <img
-                        src="images/lego-moc-01.jpg"
-                        alt="LEGO MOC 01 Preview"
-                        class="template-image"
-                    >
-
-                    <h3>LEGO MOC 01</h3>
-
-                    <a
-                        href="downloads/lego-moc-01.zip"
-                        class="template-download-button"
-                        download
-                    >
-                        DOWNLOAD FILE ↗
-                    </a>
-
-                </article>
-
-                <!-- LEGO MOC 02 -->
-                <article class="template-card">
-
-                    <img
-                        src="images/lego-moc-02.jpg"
-                        alt="LEGO MOC 02 Preview"
-                        class="template-image"
-                    >
-
-                    <h3>LEGO MOC 02</h3>
-
-                    <a
-                        href="downloads/lego-moc-02.zip"
-                        class="template-download-button"
-                        download
-                    >
-                        DOWNLOAD FILE ↗
-                    </a>
-
-                </article>
+                <p>Loading LEGO MOCs...</p>
 
             </div>
 
@@ -127,7 +83,14 @@
 
     </main>
 
-    <!-- JAVASCRIPT -->
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- LEGO DATABASE CONNECTION -->
+    <script src="gallery-lego.js"></script>
+
+    <!-- EXISTING JAVASCRIPT -->
     <script src="script.js"></script>
 
 </body>

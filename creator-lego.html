@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TACT_TARGET | Manage LEGO MOCs</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="creator-dashboard">
+
+        <h1>TACT_TARGET</h1>
+        <h2>LEGO MOC MANAGER</h2>
+
+        <button onclick="location.href='creator-dashboard.html'">
+            BACK TO DASHBOARD
+        </button>
+
+        <section class="creator-form">
+
+            <h2>ADD NEW LEGO MOC</h2>
+
+            <form id="legoForm">
+
+                <input type="text" id="legoTitle"
+                    placeholder="LEGO MOC name" required>
+
+                <textarea id="legoDescription"
+                    placeholder="LEGO MOC description"></textarea>
+
+                <input type="url" id="legoImage"
+                    placeholder="Image URL">
+
+                <input type="url" id="legoVideo"
+                    placeholder="YouTube video URL">
+
+                <input type="url" id="legoDownload"
+                    placeholder="Download URL">
+
+                <label>
+                    <input type="checkbox" id="legoPublished">
+                    Publish LEGO MOC
+                </label>
+
+                <button type="submit">ADD LEGO MOC</button>
+
+                <p id="legoMessage"></p>
+
+            </form>
+
+        </section>
+
+        <section class="creator-list">
+
+            <h2>YOUR LEGO MOCs</h2>
+
+            <div id="legoList">
+                Loading LEGO MOCs...
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator-lego.js"></script>
+
+</body>
+</html>

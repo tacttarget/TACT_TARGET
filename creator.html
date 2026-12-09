@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TACT_TARGET | Creator Login</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="creator-login">
+
+        <h1>TACT_TARGET</h1>
+        <h2>CREATOR LOGIN</h2>
+
+        <form id="creatorLoginForm">
+
+            <input
+                type="email"
+                id="creatorEmail"
+                placeholder="Email address"
+                required
+            >
+
+            <input
+                type="password"
+                id="creatorPassword"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit">LOGIN</button>
+
+            <p id="loginMessage"></p>
+
+        </form>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator.js"></script>
+
+</body>
+</html>

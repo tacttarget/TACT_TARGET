@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TACT_TARGET | Manage Templates</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="creator-dashboard">
+
+        <h1>TACT_TARGET</h1>
+        <h2>TEMPLATE MANAGER</h2>
+
+        <button onclick="location.href='creator-dashboard.html'">
+            BACK TO DASHBOARD
+        </button>
+
+        <section class="creator-form">
+
+            <h2>ADD NEW TEMPLATE</h2>
+
+            <form id="templateForm">
+
+                <input
+                    type="text"
+                    id="templateTitle"
+                    placeholder="Template name"
+                    required
+                >
+
+                <textarea
+                    id="templateDescription"
+                    placeholder="Template description"
+                ></textarea>
+
+                <input
+                    type="url"
+                    id="templateImage"
+                    placeholder="Image URL"
+                >
+
+                <input
+                    type="url"
+                    id="templateVideo"
+                    placeholder="YouTube video URL"
+                >
+
+                <input
+                    type="url"
+                    id="templateDownload"
+                    placeholder="Download URL"
+                >
+
+                <label>
+                    <input type="checkbox" id="templatePublished">
+                    Publish template
+                </label>
+
+                <button type="submit">ADD TEMPLATE</button>
+
+                <p id="templateMessage"></p>
+
+            </form>
+
+        </section>
+
+        <section class="creator-list">
+
+            <h2>YOUR TEMPLATES</h2>
+
+            <div id="templateList">
+                Loading templates...
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator-templates.js"></script>
+
+</body>
+</html>
