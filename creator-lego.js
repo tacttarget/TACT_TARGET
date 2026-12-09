@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     const CREATOR_ID = "2617497d-8788-41d4-a550-87ae106741e2";
+    const STORAGE_BUCKET = "creator-assets";
 
     const form = document.getElementById("legoForm");
     const message = document.getElementById("legoMessage");
@@ -11,10 +12,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const submitButton = document.getElementById("legoSubmit");
     const cancelButton = document.getElementById("cancelEdit");
 
+    // IMAGE UPLOAD ELEMENTS
+    const imageFileInput = document.getElementById("legoImageFile");
+    const dropZone = document.getElementById("legoDropZone");
+    const imagePreview = document.getElementById("legoImagePreview");
+    const imageUploadStatus = document.getElementById("imageUploadStatus");
+    const imageUrlInput = document.getElementById("legoImage");
+
     let editingMocId = null;
+    let uploadingImage = false;
+    let imageUploadFailed = false;
 
 
+    // =====================================
     // CHECK CREATOR LOGIN
+    // =====================================
+
     const { data: { user }, error } =
         await supabaseClient.auth.getUser();
 
@@ -28,14 +41,232 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
+    // IMAGE PREVIEW
+    // =====================================
+
+    function showImagePreview(url) {
+
+        if (!url) {
+
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+
+            return;
+        }
+
+        imagePreview.src = url;
+        imagePreview.style.display = "block";
+    }
+
+
+    // =====================================
+    // UPLOAD IMAGE TO SUPABASE
+    // =====================================
+
+    async function uploadLegoImage(file) {
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+
+            imageUploadStatus.textContent =
+                "Please select a valid image.";
+
+            return;
+        }
+
+        uploadingImage = true;
+        imageUploadFailed = false;
+
+        imageUrlInput.value = "";
+
+        imageUploadStatus.textContent =
+            "Uploading image... Please wait.";
+
+        let extension = file.name.split(".").pop().toLowerCase();
+
+        const allowedExtensions = [
+            "jpg", "jpeg", "png", "webp", "gif"
+        ];
+
+        if (!allowedExtensions.includes(extension)) {
+
+            const mimeExtensions = {
+                "image/jpeg": "jpg",
+                "image/png": "png",
+                "image/webp": "webp",
+                "image/gif": "gif"
+            };
+
+            extension = mimeExtensions[file.type];
+
+            if (!extension) {
+
+                imageUploadStatus.textContent =
+                    "Unsupported image format.";
+
+                uploadingImage = false;
+                imageUploadFailed = true;
+
+                return;
+            }
+        }
+
+        // UNIQUE STORAGE FILE PATH
+        const uniqueName =
+            Date.now() + "-" +
+            Math.random().toString(36).substring(2, 10) +
+            "." + extension;
+
+        const filePath = "lego/" + uniqueName;
+
+        try {
+
+            // UPLOAD TO SUPABASE
+            const { data, error } = await supabaseClient
+                .storage
+                .from(STORAGE_BUCKET)
+                .upload(filePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            // GET PUBLIC IMAGE URL
+            const { data: publicData } = supabaseClient
+                .storage
+                .from(STORAGE_BUCKET)
+                .getPublicUrl(data.path);
+
+            const imageUrl = publicData.publicUrl;
+
+            // SAVE IMAGE URL
+            imageUrlInput.value = imageUrl;
+
+            // SHOW PREVIEW
+            showImagePreview(imageUrl);
+
+            imageUploadStatus.textContent =
+                "Image uploaded successfully!";
+
+        } catch (error) {
+
+            console.error("LEGO image upload error:", error);
+
+            imageUploadStatus.textContent =
+                "Upload failed: " + error.message;
+
+            imageUploadFailed = true;
+
+        } finally {
+
+            uploadingImage = false;
+
+        }
+    }
+
+
+    // =====================================
+    // SELECT IMAGE
+    // =====================================
+
+    imageFileInput.addEventListener("change", async () => {
+
+        const file = imageFileInput.files[0];
+
+        if (file) {
+            await uploadLegoImage(file);
+        }
+
+    });
+
+
+    // =====================================
+    // DRAG AND DROP
+    // =====================================
+
+    ["dragenter", "dragover"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            dropZone.classList.add("drag-over");
+
+        });
+
+    });
+
+
+    ["dragleave", "drop"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            dropZone.classList.remove("drag-over");
+
+        });
+
+    });
+
+
+    dropZone.addEventListener("drop", async event => {
+
+        const files = event.dataTransfer.files;
+
+        if (!files.length) return;
+
+        const file = files[0];
+
+        if (!file.type.startsWith("image/")) {
+
+            imageUploadStatus.textContent =
+                "Please drop an image file.";
+
+            return;
+        }
+
+        const transfer = new DataTransfer();
+
+        transfer.items.add(file);
+
+        imageFileInput.files = transfer.files;
+
+        await uploadLegoImage(file);
+
+    });
+
+
+    // =====================================
     // RESET FORM
+    // =====================================
+
     function resetLegoForm() {
 
         editingMocId = null;
 
         form.reset();
 
+        imageFileInput.value = "";
+        imageUrlInput.value = "";
+
+        showImagePreview("");
+
+        imageUploadStatus.textContent = "";
+
+        uploadingImage = false;
+        imageUploadFailed = false;
+
         formHeading.textContent = "ADD NEW LEGO MOC";
+
         submitButton.textContent = "ADD LEGO MOC";
 
         cancelButton.hidden = true;
@@ -45,7 +276,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
     // LOAD LEGO MOCs
+    // =====================================
+
     async function loadLego() {
 
         legoList.textContent = "Loading LEGO MOCs...";
@@ -111,8 +345,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                 document.getElementById("legoDescription").value =
                     moc.description || "";
 
-                document.getElementById("legoImage").value =
+                imageUrlInput.value =
                     moc.image_url || "";
+
+                imageFileInput.value = "";
+
+                showImagePreview(moc.image_url || "");
+
+                imageUploadStatus.textContent =
+                    moc.image_url
+                        ? "Current LEGO image"
+                        : "";
+
+                imageUploadFailed = false;
 
                 document.getElementById("legoVideo").value =
                     moc.video_url || "";
@@ -233,10 +478,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
     // ADD OR UPDATE LEGO MOC
-    form.addEventListener("submit", async (event) => {
+    // =====================================
+
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
+
+        if (uploadingImage) {
+
+            message.textContent =
+                "Please wait for the image upload to finish.";
+
+            return;
+        }
+
+        if (imageUploadFailed) {
+
+            message.textContent =
+                "The image upload failed. Please select the image again.";
+
+            return;
+        }
 
         submitButton.disabled = true;
 
@@ -253,8 +517,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             description: document.getElementById("legoDescription")
                 .value.trim(),
 
-            image_url: document.getElementById("legoImage")
-                .value.trim() || null,
+            image_url: imageUrlInput.value.trim() || null,
 
             video_url: document.getElementById("legoVideo")
                 .value.trim() || null,
@@ -312,7 +575,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
+    // =====================================
     // CANCEL EDITING
+    // =====================================
+
     cancelButton.addEventListener("click", () => {
 
         resetLegoForm();
@@ -320,7 +586,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
+    // =====================================
     // INITIAL LOAD
+    // =====================================
+
     await loadLego();
 
 });

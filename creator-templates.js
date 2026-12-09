@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     const CREATOR_ID = "2617497d-8788-41d4-a550-87ae106741e2";
+    const STORAGE_BUCKET = "creator-assets";
 
     const form = document.getElementById("templateForm");
     const message = document.getElementById("templateMessage");
@@ -11,7 +12,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const submitButton = document.getElementById("templateSubmit");
     const cancelButton = document.getElementById("cancelEdit");
 
+    // IMAGE UPLOAD ELEMENTS
+    const imageFileInput = document.getElementById("templateImageFile");
+    const dropZone = document.getElementById("templateDropZone");
+    const imagePreview = document.getElementById("templateImagePreview");
+    const imageUploadStatus = document.getElementById("imageUploadStatus");
+    const imageUrlInput = document.getElementById("templateImage");
+
     let editingTemplateId = null;
+    let uploadingImage = false;
+    let imageUploadFailed = false;
 
     // CHECK CREATOR LOGIN
     const { data: { user }, error } =
@@ -24,12 +34,226 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
+    // IMAGE PREVIEW
+    // =====================================
+
+    function showImagePreview(url) {
+
+        if (!url) {
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+            return;
+        }
+
+        imagePreview.src = url;
+        imagePreview.style.display = "block";
+    }
+
+
+    // =====================================
+    // UPLOAD IMAGE TO SUPABASE
+    // =====================================
+
+    async function uploadTemplateImage(file) {
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            imageUploadStatus.textContent =
+                "Please select a valid image.";
+
+            return;
+        }
+
+        uploadingImage = true;
+        imageUploadFailed = false;
+
+        imageUrlInput.value = "";
+
+        imageUploadStatus.textContent =
+            "Uploading image... Please wait.";
+
+        // GET FILE EXTENSION
+        let extension = file.name.split(".").pop().toLowerCase();
+
+        const allowedExtensions = [
+            "jpg", "jpeg", "png", "webp", "gif"
+        ];
+
+        if (!allowedExtensions.includes(extension)) {
+
+            const mimeExtensions = {
+                "image/jpeg": "jpg",
+                "image/png": "png",
+                "image/webp": "webp",
+                "image/gif": "gif"
+            };
+
+            extension = mimeExtensions[file.type];
+
+            if (!extension) {
+                imageUploadStatus.textContent =
+                    "Unsupported image format.";
+
+                uploadingImage = false;
+                imageUploadFailed = true;
+
+                return;
+            }
+        }
+
+        // CREATE UNIQUE STORAGE FILE PATH
+        const uniqueName =
+            Date.now() + "-" +
+            Math.random().toString(36).substring(2, 10) +
+            "." + extension;
+
+        const filePath = "templates/" + uniqueName;
+
+        try {
+
+            // UPLOAD TO SUPABASE STORAGE
+            const { data, error } = await supabaseClient
+                .storage
+                .from(STORAGE_BUCKET)
+                .upload(filePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            // GET PUBLIC IMAGE URL
+            const { data: publicData } = supabaseClient
+                .storage
+                .from(STORAGE_BUCKET)
+                .getPublicUrl(data.path);
+
+            const imageUrl = publicData.publicUrl;
+
+            // SAVE URL IN HIDDEN INPUT
+            imageUrlInput.value = imageUrl;
+
+            // SHOW PREVIEW
+            showImagePreview(imageUrl);
+
+            imageUploadStatus.textContent =
+                "Image uploaded successfully!";
+
+        } catch (error) {
+
+            console.error("Template image upload error:", error);
+
+            imageUploadStatus.textContent =
+                "Upload failed: " + error.message;
+
+            imageUploadFailed = true;
+
+        } finally {
+
+            uploadingImage = false;
+
+        }
+    }
+
+
+    // =====================================
+    // SELECT IMAGE
+    // =====================================
+
+    imageFileInput.addEventListener("change", async () => {
+
+        const file = imageFileInput.files[0];
+
+        if (file) {
+            await uploadTemplateImage(file);
+        }
+
+    });
+
+
+    // =====================================
+    // DRAG AND DROP
+    // =====================================
+
+    ["dragenter", "dragover"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            dropZone.classList.add("drag-over");
+
+        });
+
+    });
+
+
+    ["dragleave", "drop"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            dropZone.classList.remove("drag-over");
+
+        });
+
+    });
+
+
+    dropZone.addEventListener("drop", async event => {
+
+        const files = event.dataTransfer.files;
+
+        if (!files.length) return;
+
+        const file = files[0];
+
+        if (!file.type.startsWith("image/")) {
+
+            imageUploadStatus.textContent =
+                "Please drop an image file.";
+
+            return;
+        }
+
+        // UPDATE FILE INPUT
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+
+        imageFileInput.files = transfer.files;
+
+        await uploadTemplateImage(file);
+
+    });
+
+
+    // =====================================
     // RESET FORM
+    // =====================================
+
     function resetTemplateForm() {
 
         editingTemplateId = null;
 
         form.reset();
+
+        imageFileInput.value = "";
+        imageUrlInput.value = "";
+
+        showImagePreview("");
+
+        imageUploadStatus.textContent = "";
+
+        uploadingImage = false;
+        imageUploadFailed = false;
 
         formHeading.textContent = "ADD NEW TEMPLATE";
         submitButton.textContent = "ADD TEMPLATE";
@@ -41,7 +265,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
     // LOAD TEMPLATES
+    // =====================================
+
     async function loadTemplates() {
 
         templateList.textContent = "Loading templates...";
@@ -95,8 +322,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                 document.getElementById("templateDescription").value =
                     template.description || "";
 
-                document.getElementById("templateImage").value =
+                imageUrlInput.value =
                     template.image_url || "";
+
+                imageFileInput.value = "";
+
+                showImagePreview(template.image_url || "");
+
+                imageUploadStatus.textContent =
+                    template.image_url
+                        ? "Current template image"
+                        : "";
+
+                imageUploadFailed = false;
 
                 document.getElementById("templateVideo").value =
                     template.video_url || "";
@@ -212,10 +450,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
     // ADD OR UPDATE TEMPLATE
-    form.addEventListener("submit", async (event) => {
+    // =====================================
+
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
+
+        if (uploadingImage) {
+
+            message.textContent =
+                "Please wait for the image upload to finish.";
+
+            return;
+        }
+
+        if (imageUploadFailed) {
+
+            message.textContent =
+                "The image upload failed. Please select the image again.";
+
+            return;
+        }
 
         submitButton.disabled = true;
 
@@ -231,8 +488,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             description: document.getElementById("templateDescription")
                 .value.trim(),
 
-            image_url: document.getElementById("templateImage")
-                .value.trim() || null,
+            image_url: imageUrlInput.value.trim() || null,
 
             video_url: document.getElementById("templateVideo")
                 .value.trim() || null,
@@ -289,7 +545,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
+    // =====================================
     // CANCEL EDITING
+    // =====================================
+
     cancelButton.addEventListener("click", () => {
 
         resetTemplateForm();
@@ -297,7 +556,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
+    // =====================================
     // INITIAL LOAD
+    // =====================================
+
     await loadTemplates();
 
 });
