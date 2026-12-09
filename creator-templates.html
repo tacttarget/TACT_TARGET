@@ -24,7 +24,7 @@
 
         <section class="creator-form">
 
-            <h2>ADD NEW TEMPLATE</h2>
+            <h2 id="formHeading">ADD NEW TEMPLATE</h2>
 
             <form id="templateForm">
 
@@ -63,7 +63,13 @@
                     Publish template
                 </label>
 
-                <button type="submit">ADD TEMPLATE</button>
+                <button type="submit" id="templateSubmit">
+                    ADD TEMPLATE
+                </button>
+
+                <button type="button" id="cancelEdit" hidden>
+                    CANCEL EDIT
+                </button>
 
                 <p id="templateMessage"></p>
 

@@ -24,31 +24,52 @@
 
         <section class="creator-form">
 
-            <h2>ADD NEW LEGO MOC</h2>
+            <h2 id="formHeading">ADD NEW LEGO MOC</h2>
 
             <form id="legoForm">
 
-                <input type="text" id="legoTitle"
-                    placeholder="LEGO MOC name" required>
+                <input
+                    type="text"
+                    id="legoTitle"
+                    placeholder="LEGO MOC name"
+                    required
+                >
 
-                <textarea id="legoDescription"
-                    placeholder="LEGO MOC description"></textarea>
+                <textarea
+                    id="legoDescription"
+                    placeholder="LEGO MOC description"
+                ></textarea>
 
-                <input type="url" id="legoImage"
-                    placeholder="Image URL">
+                <input
+                    type="url"
+                    id="legoImage"
+                    placeholder="Image URL"
+                >
 
-                <input type="url" id="legoVideo"
-                    placeholder="YouTube video URL">
+                <input
+                    type="url"
+                    id="legoVideo"
+                    placeholder="YouTube video URL"
+                >
 
-                <input type="url" id="legoDownload"
-                    placeholder="Download URL">
+                <input
+                    type="url"
+                    id="legoDownload"
+                    placeholder="Download URL"
+                >
 
                 <label>
                     <input type="checkbox" id="legoPublished">
                     Publish LEGO MOC
                 </label>
 
-                <button type="submit">ADD LEGO MOC</button>
+                <button type="submit" id="legoSubmit">
+                    ADD LEGO MOC
+                </button>
+
+                <button type="button" id="cancelEdit" hidden>
+                    CANCEL EDIT
+                </button>
 
                 <p id="legoMessage"></p>
 
