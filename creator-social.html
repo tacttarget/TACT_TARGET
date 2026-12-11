@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Social Links | TACT_TARGET</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="creator-dashboard">
+
+        <h1>TACT_TARGET</h1>
+        <h2>MANAGE SOCIAL LINKS 🔗</h2>
+
+        <p id="creatorStatus">Checking login...</p>
+
+        <section class="creator-options">
+
+            <h3>ADD NEW SOCIAL LINK</h3>
+
+            <form id="socialLinkForm">
+
+                <input
+                    type="text"
+                    id="socialName"
+                    placeholder="Platform name (e.g. YouTube)"
+                    required
+                >
+
+                <input
+                    type="url"
+                    id="socialURL"
+                    placeholder="Social media URL"
+                    required
+                >
+
+                <select id="socialStyle" required>
+                    <option value="youtube">YouTube</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="custom">Custom</option>
+                </select>
+
+                <button type="submit">
+                    ADD SOCIAL LINK +
+                </button>
+
+            </form>
+
+            <p id="socialMessage"></p>
+
+            <h3>YOUR SOCIAL LINKS</h3>
+
+            <div id="socialLinksList">
+                Loading social links...
+            </div>
+
+            <button id="backButton">
+                BACK TO DASHBOARD
+            </button>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator-social.js"></script>
+
+</body>
+</html>

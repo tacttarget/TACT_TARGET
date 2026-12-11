@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TACT_TARGET | Manage FR Legends Liveries</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .image-drop-zone {
+            width: 100%;
+            min-height: 190px;
+            margin: 15px 0;
+            padding: 25px;
+            border: 2px dashed #B6FF00;
+            border-radius: 15px;
+            background: rgba(182, 255, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .image-drop-zone:hover,
+        .image-drop-zone.drag-over {
+            background: rgba(182, 255, 0, 0.12);
+            box-shadow: 0 0 20px rgba(182, 255, 0, 0.2);
+        }
+
+        .image-drop-zone strong {
+            color: #B6FF00;
+            font-size: 16px;
+        }
+
+        .image-drop-zone span {
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        .image-drop-zone input {
+            display: none;
+        }
+
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border: 1px solid rgba(182, 255, 0, 0.35);
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 115px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-preview-item button {
+            width: 100%;
+            padding: 8px;
+            margin: 0;
+            border-radius: 0;
+            font-size: 12px;
+        }
+
+        .code-field {
+            margin: 20px 0;
+        }
+
+        .code-field label,
+        .form-label {
+            display: block;
+            margin: 12px 0 8px;
+            color: #B6FF00;
+            font-weight: bold;
+        }
+
+        .code-field textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        #imageUploadStatus {
+            font-size: 13px;
+            color: #B6FF00;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="creator-dashboard">
+
+        <h1>TACT_TARGET</h1>
+        <h2>FR LEGENDS LIVERIES MANAGER 🏎️</h2>
+
+        <button onclick="location.href='creator-gallery.html'">
+            BACK TO GALLERY MANAGER
+        </button>
+
+        <section class="creator-form">
+
+            <h2 id="formHeading">ADD NEW LIVERY</h2>
+
+            <form id="liveryForm">
+
+                <input
+                    type="text"
+                    id="liveryTitle"
+                    placeholder="Livery title"
+                    required
+                >
+
+                <textarea
+                    id="liveryDescription"
+                    placeholder="Livery description (optional)"
+                ></textarea>
+
+                <!-- MULTIPLE LIVERY IMAGES -->
+                <label class="form-label">Vehicle Images</label>
+
+                <label
+                    for="liveryImageFiles"
+                    class="image-drop-zone"
+                    id="liveryDropZone"
+                >
+                    <strong>DRAG & DROP YOUR VEHICLE IMAGES HERE</strong>
+                    <span>Or click here to select multiple images</span>
+                    <span>Front, back, sides, details, etc.</span>
+                    <span>Supported formats: JPG, PNG, WEBP — Max 10 MB each</span>
+
+                    <input
+                        type="file"
+                        id="liveryImageFiles"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                    >
+                </label>
+
+                <div id="liveryImagePreview" class="image-preview-grid"></div>
+
+                <p id="imageUploadStatus"></p>
+
+                <!-- WINDOW CODE -->
+                <div class="code-field">
+
+                    <label for="windowLiveryCode">
+                        WINDOW LIVERY CODE
+                    </label>
+
+                    <textarea
+                        id="windowLiveryCode"
+                        placeholder="Paste the window livery code here..."
+                        required
+                    ></textarea>
+
+                </div>
+
+                <!-- BODY CODE -->
+                <div class="code-field">
+
+                    <label for="bodyLiveryCode">
+                        BODY LIVERY CODE
+                    </label>
+
+                    <textarea
+                        id="bodyLiveryCode"
+                        placeholder="Paste the body livery code here..."
+                        required
+                    ></textarea>
+
+                </div>
+
+                <!-- PUBLISH -->
+                <label>
+                    <input type="checkbox" id="liveryPublished">
+                    Publish Livery
+                </label>
+
+                <button type="submit" id="liverySubmit">
+                    ADD LIVERY
+                </button>
+
+                <button type="button" id="cancelEdit" hidden>
+                    CANCEL EDIT
+                </button>
+
+                <p id="liveryMessage"></p>
+
+            </form>
+
+        </section>
+
+        <!-- LIVERY LIST -->
+        <section class="creator-list">
+
+            <h2>YOUR FR LEGENDS LIVERIES</h2>
+
+            <div id="liveryList">
+                Loading liveries...
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator-fr-legends.js"></script>
+
+</body>
+</html>

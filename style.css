@@ -1373,3 +1373,165 @@ body {
         opacity: 1;
     }
 }
+/* =====================================
+   COMING SOON SECTION
+===================================== */
+
+section:has(.coming-soon-carousel) {
+    background: rgba(0, 0, 0, 0.55);
+
+    border-radius: 25px;
+    padding: 30px 25px;
+    margin: 45px auto;
+
+    max-width: 1200px;
+
+    border: 1px solid rgba(182, 255, 0, 0.08);
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* =====================================
+   COMING SOON CAROUSEL
+===================================== */
+
+.coming-soon-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.coming-soon-container {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.coming-soon-carousel {
+    display: flex;
+    gap: 22px;
+    width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 10px 2px 20px;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.coming-soon-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.coming-soon-carousel .loading-text {
+    width: 100%;
+    text-align: center;
+    padding: 45px 15px;
+    color: #aaa;
+}
+
+/* =====================================
+   COMING SOON ARROWS
+===================================== */
+
+.coming-soon-wrapper .carousel-arrow {
+    top: 90px;
+}
+
+/* =====================================
+   COMING SOON MOBILE
+===================================== */
+
+@media (max-width: 768px) {
+
+    section:has(.coming-soon-carousel) {
+        padding: 22px 12px;
+        margin: 30px 12px;
+        border-radius: 18px;
+    }
+
+}/* =====================================
+   COMING SOON ANNOUNCEMENT CARDS
+===================================== */
+
+.coming-soon-card {
+    flex: 0 0 310px;
+    min-width: 0;
+
+    display: block;
+    color: white;
+
+    scroll-snap-align: start;
+    cursor: pointer;
+
+    transition:
+        transform 0.35s ease,
+        filter 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.coming-soon-card:hover {
+    transform: translateY(-7px);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+}
+
+.coming-soon-image {
+    display: block;
+    width: 100%;
+    height: 180px;
+
+    object-fit: cover;
+    object-position: center;
+
+    background: #202020;
+    border: 1px solid #444;
+    border-radius: 12px;
+
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.coming-soon-card:hover .coming-soon-image {
+    border-color: #B6FF00;
+    box-shadow: 0 8px 25px rgba(182, 255, 0, 0.12);
+}
+
+.coming-soon-details h3 {
+    font-size: 16px;
+    line-height: 1.4;
+    margin-top: 15px;
+}
+
+.coming-soon-label {
+    color: #B6FF00;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 12px;
+}
+
+.coming-soon-date {
+    color: #bbb;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 7px;
+}
+
+@media (max-width: 600px) {
+    .coming-soon-card {
+        flex-basis: 270px;
+    }
+
+    .coming-soon-image {
+        height: 155px;
+    }
+}

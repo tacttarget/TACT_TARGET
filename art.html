@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Art Gallery | TACT_TARGET</title>
+
+    <link rel="icon" type="image/png" href="logo curved.png">
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- BACK TO HOMEPAGE -->
+    <a href="index.html" class="back-home-button">
+        ← BACK TO HOME
+    </a>
+
+    <main class="homepage">
+
+        <!-- LOGO -->
+        <header class="logo-area">
+            <img src="logo curved.png"
+                 alt="TACT_TARGET Logo"
+                 class="logo">
+        </header>
+
+        <!-- HEADER -->
+        <header class="hero">
+
+            <p class="welcome">TACT_TARGET'S</p>
+
+            <h1 data-text="ART GALLERY">ART GALLERY</h1>
+
+            <p class="subtitle">IMAGINE • CREATE • INSPIRE</p>
+
+            <!-- SEARCH BAR -->
+            <div class="template-search">
+
+                <input
+                    type="search"
+                    id="artSearch"
+                    placeholder="Search artworks..."
+                    autocomplete="off"
+                >
+
+                <span>⌕</span>
+
+            </div>
+
+        </header>
+
+        <!-- ART COLLECTION -->
+        <section class="downloads template-gallery">
+
+            <p class="eyebrow">OUR COLLECTION</p>
+
+            <h2>Available Artwork</h2>
+
+            <div class="template-grid" id="artGrid">
+
+                <p>Loading artwork...</p>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <h3>TACT_TARGET</h3>
+
+            <p>CRAFTING • BUILDING • CREATIVITY</p>
+
+            <p>© 2026 TactTarget. All rights reserved.</p>
+
+        </footer>
+
+    </main>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- WEBSITE CUSTOMIZATION -->
+    <script src="site-settings.js"></script>
+
+    <!-- ART GALLERY DATABASE CONNECTION -->
+    <script src="gallery-art.js"></script>
+
+    <!-- EXISTING JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>

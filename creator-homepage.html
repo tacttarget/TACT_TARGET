@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Homepage Builder | TACT_TARGET</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .homepage-builder {
+            max-width: 1500px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .builder-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .builder-header h1 {
+            color: var(--site-accent-color, #B6FF00);
+            margin-bottom: 10px;
+        }
+
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .builder-panel,
+        .preview-panel {
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid var(--site-accent-color, #B6FF00);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 0 15px rgba(182, 255, 0, 0.12);
+        }
+
+        .builder-panel h2,
+        .preview-panel h2 {
+            color: var(--site-accent-color, #B6FF00);
+            margin-bottom: 18px;
+        }
+
+        .builder-description {
+            color: #aaa;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .homepage-section-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .homepage-section-item {
+            background: #151515;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .homepage-section-item h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .section-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .section-controls button {
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--site-accent-color, #B6FF00);
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        .section-controls button:hover {
+            background: var(--site-accent-color, #B6FF00);
+            color: black;
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 850px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: #080808;
+        }
+
+        .builder-status {
+            margin-top: 15px;
+            color: var(--site-accent-color, #B6FF00);
+            min-height: 22px;
+        }
+
+        .builder-back {
+            margin-bottom: 20px;
+        }
+
+        .builder-back a {
+            color: var(--site-accent-color, #B6FF00);
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            .builder-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-frame {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="homepage-builder">
+
+        <div class="builder-back">
+            <a href="creator-dashboard.html">← BACK TO DASHBOARD</a>
+        </div>
+
+        <header class="builder-header">
+            <h1>TACT_TARGET</h1>
+            <h2>HOMEPAGE BUILDER</h2>
+            <p>Manage and customise your homepage.</p>
+        </header>
+
+        <div class="builder-layout">
+
+            <!-- LEFT: SECTION MANAGEMENT -->
+
+            <section class="builder-panel">
+
+                <h2>HOMEPAGE SECTIONS</h2>
+
+                <p class="builder-description">
+                    Arrange your homepage using the Up and Down
+                    controls. You can also hide or show sections.
+                </p>
+
+                <div id="homepageSectionList"
+                     class="homepage-section-list">
+
+                    <p>Loading homepage sections...</p>
+
+                </div>
+
+                <p id="builderStatus" class="builder-status">
+                </p>
+
+            </section>
+
+            <!-- RIGHT: LIVE HOMEPAGE PREVIEW -->
+
+            <section class="preview-panel">
+
+                <h2>LIVE HOMEPAGE PREVIEW</h2>
+
+                <iframe
+                    id="homepagePreview"
+                    class="preview-frame"
+                    src="index.html"
+                    title="TACT_TARGET Homepage Preview">
+                </iframe>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="creator-homepage.js"></script>
+
+</body>
+</html>

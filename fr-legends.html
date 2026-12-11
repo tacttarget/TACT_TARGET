@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FR Legends Liveries | TACT_TARGET</title>
+
+    <link rel="icon" type="image/png" href="logo curved.png">
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* LIVERY CARD */
+        .livery-card {
+            overflow: hidden;
+        }
+
+        .livery-image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .livery-thumbnail {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            border: 1px solid rgba(182, 255, 0, 0.2);
+        }
+
+        .livery-thumbnail:hover {
+            transform: scale(1.04);
+            border-color: #B6FF00;
+            box-shadow: 0 0 15px rgba(182, 255, 0, 0.25);
+        }
+
+        .livery-description {
+            margin: 12px 0;
+        }
+
+        /* COPY CODE BUTTONS */
+        .livery-code-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .livery-copy-button {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* IMAGE VIEWER */
+        .livery-image-viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(0, 0, 0, 0.94);
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .livery-image-viewer.active {
+            display: flex;
+        }
+
+        .livery-viewer-content {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .livery-viewer-image {
+            max-width: 100%;
+            max-height: 75vh;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .livery-viewer-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 35px;
+            color: white;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        .livery-viewer-caption {
+            color: #B6FF00;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .livery-code-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .livery-image-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- BACK TO HOMEPAGE -->
+    <a href="index.html" class="back-home-button">
+        ← BACK TO HOME
+    </a>
+
+    <main class="homepage">
+
+        <!-- LOGO -->
+        <header class="logo-area">
+            <img src="logo curved.png"
+                 alt="TACT_TARGET Logo"
+                 class="logo">
+        </header>
+
+        <!-- HEADER -->
+        <header class="hero">
+
+            <p class="welcome">TACT_TARGET'S</p>
+
+            <h1 data-text="FR LEGENDS LIVERIES">LIVERIES</h1>
+
+            <p class="subtitle">DESIGN • DRIFT • CUSTOMIZE</p>
+
+            <!-- SEARCH BAR -->
+            <div class="template-search">
+
+                <input
+                    type="search"
+                    id="liverySearch"
+                    placeholder="Search FR Legends liveries..."
+                    autocomplete="off"
+                >
+
+                <span>⌕</span>
+
+            </div>
+
+        </header>
+
+        <!-- LIVERY COLLECTION -->
+        <section class="downloads template-gallery">
+
+            <p class="eyebrow">OUR COLLECTION</p>
+
+            <h2>Available FR Legends Liveries</h2>
+
+            <div class="template-grid" id="liveryGrid">
+
+                <p>Loading FR Legends liveries...</p>
+
+            </div>
+
+        </section>
+
+        <!-- IMAGE VIEWER -->
+        <div class="livery-image-viewer" id="liveryImageViewer">
+
+            <button
+                class="livery-viewer-close"
+                id="liveryViewerClose"
+                aria-label="Close image viewer"
+            >
+                &times;
+            </button>
+
+            <div class="livery-viewer-content">
+
+                <img
+                    src=""
+                    alt="Enlarged livery"
+                    class="livery-viewer-image"
+                    id="liveryViewerImage"
+                >
+
+                <p
+                    class="livery-viewer-caption"
+                    id="liveryViewerCaption"
+                ></p>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <h3>TACT_TARGET</h3>
+
+            <p>DRIFTING • DESIGNING • CREATIVITY</p>
+
+            <p>© 2026 TactTarget. All rights reserved.</p>
+
+        </footer>
+
+    </main>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- WEBSITE CUSTOMIZATION -->
+    <script src="site-settings.js"></script>
+
+    <!-- FR LEGENDS DATABASE CONNECTION -->
+    <script src="gallery-fr-legends.js"></script>
+
+    <!-- EXISTING JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>

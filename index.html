@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,13 +7,9 @@
 
     <title>TACT_TARGET | Official Website</title>
 
-    <!-- WEBSITE FAVICON -->
     <link rel="icon" type="image/png" href="logo curved.png">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- GOOGLE FONT -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 
@@ -24,8 +19,7 @@
 
         <!-- TOP CHANNEL BANNER -->
         <div class="channel-banner">
-            <img src="banner.png"
-                 alt="TACT_TARGET Channel Banner">
+            <img src="banner.png" alt="TACT_TARGET Channel Banner">
         </div>
 
         <!-- LOGO -->
@@ -35,7 +29,7 @@
                  class="logo">
         </header>
 
-        <!-- HERO -->
+        <!-- HERO: FIXED -->
         <section class="hero">
 
             <p class="welcome-text">WELCOME TO</p>
@@ -46,43 +40,44 @@
                 CRAFTING • BUILDING • CREATIVITY
             </p>
 
-            <!-- SOCIAL LINKS -->
-            <div class="social-links">
-
-                <a href="https://youtube.com/@tact_target"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-button youtube">
-                    YouTube
-                </a>
-
-                <a href="https://whatsapp.com/channel/0029Vb5jeBpBqbrFEOSwYO1K"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-button whatsapp">
-                    WhatsApp Channel
-                </a>
-
-                <a href="https://www.instagram.com/thinuka_u?cnvx=MWlpZTdhN3NjMXgxaQ=="
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-button instagram">
-                    Instagram
-                </a>
-
-                <a href="https://www.tiktok.com/@tact_target?_r=1&_t=ZS-9C4oMgfyIOD"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-button tiktok">
-                    TikTok
-                </a>
-
-            </div>
-
         </section>
 
+        <!-- SOCIAL MEDIA LINKS -->
+        <div class="social-links" data-homepage-section="social">
+
+            <a href="https://youtube.com/@tact_target"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="social-button youtube">
+                YouTube
+            </a>
+
+            <a href="https://whatsapp.com/channel/0029Vb5jeBpBqbrFEOSwYO1K"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="social-button whatsapp">
+                WhatsApp Channel
+            </a>
+
+            <a href="https://www.instagram.com/thinuka_u?cnvx=MWlpZTdhN3NjMXgxaQ=="
+               target="_blank"
+               rel="noopener noreferrer"
+               class="social-button instagram">
+                Instagram
+            </a>
+
+            <a href="https://www.tiktok.com/@tact_target?_r=1&_t=ZS-9C4oMgfyIOD"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="social-button tiktok">
+                TikTok
+            </a>
+
+        </div>
+
         <!-- LATEST VIDEOS -->
-        <section class="video-section">
+        <section class="video-section"
+                 data-homepage-section="videos">
 
             <div class="section-heading">
 
@@ -101,24 +96,20 @@
 
             </div>
 
-            <!-- VIDEO CAROUSEL -->
             <div class="carousel-wrapper">
 
-                <!-- LEFT ARROW -->
                 <button class="carousel-arrow left-arrow"
                         id="previousVideos"
                         aria-label="Previous videos">
                     &#10094;
                 </button>
 
-                <!-- VIDEO CARDS LOAD HERE -->
                 <div class="video-carousel">
                     <p class="loading-text">
                         Loading latest videos please wait...
                     </p>
                 </div>
 
-                <!-- RIGHT ARROW -->
                 <button class="carousel-arrow right-arrow"
                         id="nextVideos"
                         aria-label="Next videos">
@@ -129,8 +120,9 @@
 
         </section>
 
-        <!-- DOWNLOAD PAGES -->
-        <section class="downloads">
+        <!-- COMBINED GALLERY -->
+        <section class="downloads"
+                 data-homepage-section="gallery">
 
             <p class="eyebrow">EXPLORE OUR COLLECTION</p>
 
@@ -138,14 +130,16 @@
 
             <div class="download-button-row">
 
+                <!-- TEMPLATES -->
                 <a href="templates.html" class="download-button">
                     <div>
-                        <small>DOWNLOAD LIBRARY</small>
+                        <small>CRAFT SOMETHING</small>
                         <h3>BROWSER TEMPLATES</h3>
                     </div>
                     <span>↗</span>
                 </a>
 
+                <!-- LEGO MOCS -->
                 <a href="lego.html" class="download-button">
                     <div>
                         <small>BUILD SOMETHING</small>
@@ -154,11 +148,29 @@
                     <span>↗</span>
                 </a>
 
+                <!-- ART GALLERY -->
+                <a href="art.html" class="download-button">
+                    <div>
+                        <small>GET INSPIRED</small>
+                        <h3>ART GALLERY</h3>
+                    </div>
+                    <span>↗</span>
+                </a>
+
+                <!-- FR LEGENDS LIVERIES -->
+                <a href="fr-legends.html" class="download-button">
+                    <div>
+                        <small>LOOKING FOR SOME</small>
+                        <h3>FR LEGENDS LIVERIES</h3>
+                    </div>
+                    <span>↗</span>
+                </a>
+
             </div>
 
         </section>
 
-        <!-- FOOTER -->
+        <!-- FOOTER: FIXED -->
         <footer>
             <h3>TACTTARGET</h3>
             <p>CRAFTING • BUILDING • CREATIVITY</p>
@@ -171,6 +183,12 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="site-settings.js"></script>
+
+    <!-- SOCIAL MEDIA LINKS -->
+    <script src="social-links.js"></script>
+
+    <!-- HOMEPAGE SECTION CONTROLS -->
+    <script src="homepage-sections.js"></script>
 
     <!-- MAIN JAVASCRIPT -->
     <script src="script.js"></script>
@@ -288,12 +306,9 @@
         carousel.addEventListener("click", event => {
 
             if (moved) {
-
                 event.preventDefault();
                 event.stopPropagation();
-
                 moved = false;
-
             }
 
         }, true);
@@ -328,9 +343,7 @@
         });
 
         title.addEventListener("pointerleave", () => {
-
             title.classList.remove("mouse-glow-active");
-
         });
 
     })();
