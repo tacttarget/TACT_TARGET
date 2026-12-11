@@ -16,14 +16,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     let liveries = [];
     let currentPage = 1;
 
-    // CREATE PAGINATION CONTAINER
+
+    // =====================================
+    // PAGINATION CONTAINER
+    // =====================================
+
     const pagination = document.createElement("div");
 
     pagination.className = "gallery-pagination";
 
     grid.insertAdjacentElement("afterend", pagination);
 
+
+    // =====================================
     // PAGINATION STYLES
+    // =====================================
+
     const paginationStyles = document.createElement("style");
 
     paginationStyles.textContent = `
@@ -69,11 +77,48 @@ document.addEventListener("DOMContentLoaded", async () => {
             font-weight: 600;
             margin: 0 5px;
         }
+
+        /* ADDITIONAL GALLERY IMAGES */
+
+        .livery-gallery-images {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .livery-gallery-images img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: filter 0.3s ease;
+        }
+
+        .livery-gallery-images img:hover {
+            filter: brightness(1.15);
+        }
+
+        .livery-main-thumbnail {
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .livery-gallery-images {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
     `;
 
     document.head.appendChild(paginationStyles);
 
+
+    // =====================================
     // LOAD PUBLISHED LIVERIES
+    // =====================================
+
     async function loadLiveries() {
 
         grid.innerHTML = "<p>Loading FR Legends liveries...</p>";
@@ -101,20 +146,63 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderLiveries(searchInput ? searchInput.value : "");
     }
 
-    // GET IMAGES
-    function getImages(livery) {
 
+    // =====================================
+    // GET MAIN THUMBNAIL
+    // =====================================
+
+    function getThumbnail(livery) {
+
+        if (livery.image_url) {
+            return livery.image_url;
+        }
+
+        // OLD ENTRY FALLBACK
         if (
             Array.isArray(livery.image_urls) &&
             livery.image_urls.length > 0
         ) {
-            return livery.image_urls;
+            return livery.image_urls[0];
         }
 
-        return livery.image_url ? [livery.image_url] : [];
+        return "";
     }
 
-    // OPEN IMAGE VIEWER
+
+    // =====================================
+    // GET ADDITIONAL GALLERY IMAGES
+    // =====================================
+
+    function getGalleryImages(livery) {
+
+        const images = Array.isArray(livery.image_urls)
+            ? livery.image_urls
+            : [];
+
+        const thumbnail = getThumbnail(livery);
+
+        if (!images.length) {
+            return [];
+        }
+
+        // OLD FORMAT:
+        // FIRST IMAGE WAS ALSO THE THUMBNAIL.
+        if (thumbnail && images[0] === thumbnail) {
+            return images.slice(1);
+        }
+
+        // NEW FORMAT:
+        // image_urls CONTAINS ADDITIONAL IMAGES ONLY.
+        return thumbnail
+            ? images.filter(url => url !== thumbnail)
+            : images;
+    }
+
+
+    // =====================================
+    // IMAGE VIEWER
+    // =====================================
+
     function openImageViewer(url, title) {
 
         if (!viewer || !viewerImage || !viewerCaption) return;
@@ -127,7 +215,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.body.style.overflow = "hidden";
     }
 
-    // CLOSE IMAGE VIEWER
+
     function closeImageViewer() {
 
         if (!viewer || !viewerImage) return;
@@ -139,13 +227,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.body.style.overflow = "";
     }
 
+
     if (viewerClose) {
+
         viewerClose.addEventListener("click", closeImageViewer);
     }
 
+
     if (viewer) {
 
-        viewer.addEventListener("click", (event) => {
+        viewer.addEventListener("click", event => {
 
             if (event.target === viewer) {
                 closeImageViewer();
@@ -153,14 +244,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    document.addEventListener("keydown", (event) => {
+
+    document.addEventListener("keydown", event => {
 
         if (event.key === "Escape") {
             closeImageViewer();
         }
     });
 
+
+    // =====================================
     // COPY LIVERY CODE
+    // =====================================
+
     async function copyLiveryCode(code, button, originalText) {
 
         if (!code || !code.trim()) {
@@ -182,7 +278,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         } catch (error) {
 
-            // FALLBACK COPY METHOD
             const temporaryInput = document.createElement("textarea");
 
             temporaryInput.value = code;
@@ -210,114 +305,185 @@ document.addEventListener("DOMContentLoaded", async () => {
         }, 1800);
     }
 
+
+    // =====================================
     // CREATE LIVERY CARD
+    // =====================================
+
     function createLiveryCard(livery) {
 
         const card = document.createElement("article");
 
-        card.className = "creator-item livery-card";
+        // SAME CARD CLASS AS TEMPLATES
+        card.className = "template-card";
 
-        const title = document.createElement("h3");
 
-        title.textContent = livery.title || "";
+        // =====================================
+        // MAIN THUMBNAIL
+        // =====================================
 
-        const description = document.createElement("p");
+        const thumbnail = getThumbnail(livery);
 
-        description.className = "livery-description";
-
-        description.textContent = livery.description || "";
-
-        card.appendChild(title);
-
-        if (livery.description) {
-            card.appendChild(description);
-        }
-
-        // VEHICLE IMAGE THUMBNAILS
-        const imagesContainer = document.createElement("div");
-
-        imagesContainer.className = "livery-image-grid";
-
-        const images = getImages(livery);
-
-        images.forEach((url, index) => {
+        if (thumbnail) {
 
             const image = document.createElement("img");
 
-            image.src = url;
+            image.src = thumbnail;
 
             image.alt =
-                `${livery.title || "Livery"} - Image ${index + 1}`;
+                (livery.title || "Livery") + " Preview";
 
-            image.className = "livery-thumbnail";
+            image.className = "template-image livery-main-thumbnail";
 
             image.loading = "lazy";
 
             image.addEventListener("click", () => {
 
                 openImageViewer(
-                    url,
-                    `${livery.title || "Livery"} - Image ${index + 1}`
+                    thumbnail,
+                    (livery.title || "Livery") + " - Main Thumbnail"
                 );
             });
 
-            imagesContainer.appendChild(image);
-        });
+            card.appendChild(image);
+        }
 
-        card.appendChild(imagesContainer);
 
-        // CODE BUTTONS
-        const codeButtons = document.createElement("div");
+        // =====================================
+        // TITLE
+        // =====================================
 
-        codeButtons.className = "livery-code-buttons";
+        const title = document.createElement("h3");
 
-        // WINDOW CODE BUTTON
-        const windowButton = document.createElement("button");
+        title.textContent = livery.title || "";
 
-        windowButton.type = "button";
+        card.appendChild(title);
 
-        windowButton.className =
-            "download-button livery-copy-button";
 
-        windowButton.textContent = "COPY WINDOW CODE";
+        // =====================================
+        // DESCRIPTION
+        // =====================================
 
-        windowButton.addEventListener("click", () => {
+        if (livery.description) {
 
-            copyLiveryCode(
-                livery.window_livery_code,
-                windowButton,
-                "COPY WINDOW CODE"
-            );
-        });
+            const description = document.createElement("p");
 
-        // BODY CODE BUTTON
-        const bodyButton = document.createElement("button");
+            description.textContent = livery.description;
 
-        bodyButton.type = "button";
+            card.appendChild(description);
+        }
 
-        bodyButton.className =
-            "download-button livery-copy-button";
 
-        bodyButton.textContent = "COPY BODY CODE";
+        // =====================================
+        // ADDITIONAL GALLERY IMAGES
+        // =====================================
 
-        bodyButton.addEventListener("click", () => {
+        const galleryImages = getGalleryImages(livery);
+
+        if (galleryImages.length > 0) {
+
+            const imagesContainer = document.createElement("div");
+
+            imagesContainer.className = "livery-gallery-images";
+
+            galleryImages.forEach((url, index) => {
+
+                const galleryImage = document.createElement("img");
+
+                galleryImage.src = url;
+
+                galleryImage.alt =
+                    `${livery.title || "Livery"} - Image ${index + 1}`;
+
+                galleryImage.loading = "lazy";
+
+                galleryImage.addEventListener("click", () => {
+
+                    openImageViewer(
+                        url,
+                        `${livery.title || "Livery"} - Image ${index + 1}`
+                    );
+                });
+
+                imagesContainer.appendChild(galleryImage);
+            });
+
+            card.appendChild(imagesContainer);
+        }
+
+
+        // =====================================
+        // CODE BUTTON CONTAINER
+        // =====================================
+
+        const buttonContainer = document.createElement("div");
+
+        // SAME BUTTON LAYOUT AS TEMPLATES
+        buttonContainer.className = "template-action-buttons";
+
+
+        // =====================================
+        // BODY CODE BUTTON - FIRST
+        // =====================================
+
+        const bodyButton = document.createElement("a");
+
+        bodyButton.href = "#";
+
+        bodyButton.className = "template-download-button";
+
+        bodyButton.textContent = "BODY CODE";
+
+        bodyButton.addEventListener("click", event => {
+
+            event.preventDefault();
 
             copyLiveryCode(
                 livery.body_livery_code,
                 bodyButton,
-                "COPY BODY CODE"
+                "BODY CODE"
             );
         });
 
-        codeButtons.appendChild(windowButton);
-        codeButtons.appendChild(bodyButton);
+        buttonContainer.appendChild(bodyButton);
 
-        card.appendChild(codeButtons);
+
+        // =====================================
+        // WINDOW CODE BUTTON - SECOND
+        // =====================================
+
+        const windowButton = document.createElement("a");
+
+        windowButton.href = "#";
+
+        windowButton.className = "template-download-button";
+
+        windowButton.textContent = "WINDOW CODE";
+
+        windowButton.addEventListener("click", event => {
+
+            event.preventDefault();
+
+            copyLiveryCode(
+                livery.window_livery_code,
+                windowButton,
+                "WINDOW CODE"
+            );
+        });
+
+        buttonContainer.appendChild(windowButton);
+
+
+        card.appendChild(buttonContainer);
 
         return card;
     }
 
+
+    // =====================================
     // CREATE PAGINATION BUTTON
+    // =====================================
+
     function createPageButton(text, page, disabled = false, active = false) {
 
         const button = document.createElement("button");
@@ -347,7 +513,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         return button;
     }
 
+
+    // =====================================
     // DISPLAY PAGINATION
+    // =====================================
+
     function displayPagination(totalPages) {
 
         pagination.replaceChildren();
@@ -392,12 +562,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         pagination.appendChild(pageInfo);
     }
 
+
+    // =====================================
     // DISPLAY LIVERIES
+    // =====================================
+
     function renderLiveries(searchTerm = "") {
 
         grid.replaceChildren();
 
         const query = searchTerm.trim().toLowerCase();
+
 
         // FILTER LIVERIES
         const filteredLiveries = liveries.filter(livery => {
@@ -411,24 +586,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                    description.includes(query);
         });
 
+
         // NO SEARCH RESULTS
         if (filteredLiveries.length === 0) {
 
             pagination.replaceChildren();
 
-            // SHOW MESSAGE ONLY WHEN SEARCHING
-            if (query) {
+            const message = document.createElement("p");
 
-                const message = document.createElement("p");
+            message.textContent = query
+                ? "No FR Legends liveries found."
+                : "No liveries available yet.";
 
-                message.textContent =
-                    "No FR Legends liveries found.";
-
-                grid.appendChild(message);
-            }
+            grid.appendChild(message);
 
             return;
         }
+
 
         // CALCULATE PAGINATION
         const totalPages = Math.ceil(
@@ -446,17 +620,23 @@ document.addEventListener("DOMContentLoaded", async () => {
             startIndex + ITEMS_PER_PAGE
         );
 
+
         // DISPLAY CURRENT PAGE
         visibleLiveries.forEach(livery => {
 
             grid.appendChild(createLiveryCard(livery));
         });
 
+
         // UPDATE PAGINATION
         displayPagination(totalPages);
     }
 
+
+    // =====================================
     // LIVE SEARCH
+    // =====================================
+
     if (searchInput) {
 
         searchInput.addEventListener("input", () => {
@@ -467,7 +647,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+
+    // =====================================
     // INITIAL LOAD
+    // =====================================
+
     await loadLiveries();
 
 });

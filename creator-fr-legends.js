@@ -1,44 +1,107 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
 
+    // =====================================
+    // TACT_TARGET - FR LEGENDS LIVERY MANAGER
+    // =====================================
+
     const CREATOR_ID = "2617497d-8788-41d4-a550-87ae106741e2";
 
+    // FORM ELEMENTS
     const form = document.getElementById("liveryForm");
     const titleInput = document.getElementById("liveryTitle");
     const descriptionInput = document.getElementById("liveryDescription");
 
+    // THUMBNAIL ELEMENTS
+    const thumbnailInput = document.getElementById("liveryThumbnail");
+    const thumbnailDropZone = document.getElementById("thumbnailDropZone");
+    const thumbnailStatus = document.getElementById("thumbnailStatus");
+
+    // ADDITIONAL GALLERY IMAGE ELEMENTS
     const imageFiles = document.getElementById("liveryImageFiles");
     const dropZone = document.getElementById("liveryDropZone");
-    const imagePreview = document.getElementById("liveryImagePreview");
+    const galleryImageCount = document.getElementById("galleryImageCount");
     const uploadStatus = document.getElementById("imageUploadStatus");
 
+    // LIVERY DETAILS
     const windowCodeInput = document.getElementById("windowLiveryCode");
     const bodyCodeInput = document.getElementById("bodyLiveryCode");
-
     const publishedInput = document.getElementById("liveryPublished");
+
+    // BUTTONS AND DISPLAY
     const submitButton = document.getElementById("liverySubmit");
     const cancelButton = document.getElementById("cancelEdit");
     const message = document.getElementById("liveryMessage");
     const liveryList = document.getElementById("liveryList");
     const formHeading = document.getElementById("formHeading");
 
+
+    // =====================================
+    // STATE
+    // =====================================
+
     let liveries = [];
+
     let editingId = null;
+
+    let selectedThumbnailFile = null;
+    let existingThumbnailUrl = "";
+
     let selectedFiles = [];
     let existingImages = [];
 
-    // CHECK CREATOR LOGIN
-    const { data: { user }, error } =
-        await supabaseClient.auth.getUser();
 
-    if (error || !user || user.id !== CREATOR_ID) {
-        await supabaseClient.auth.signOut();
-        window.location.href = "creator.html";
+    // =====================================
+    // CHECK CREATOR LOGIN
+    // =====================================
+
+    const {
+        data: { user },
+        error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user || user.id !== CREATOR_ID) {
+        window.location.href = "creator-login.html";
         return;
     }
 
-    // SELECT AND VALIDATE IMAGES
-    function validateFiles(files) {
+
+    // =====================================
+    // HELPER FUNCTIONS
+    // =====================================
+
+    function escapeHTML(value) {
+
+        return String(value || "").replace(/[&<>"']/g, character => {
+
+            const characters = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return characters[character];
+        });
+    }
+
+
+    function showMessage(text, type = "success") {
+
+        message.textContent = text;
+        message.className = type;
+    }
+
+
+    function showUploadStatus(text, type = "") {
+
+        uploadStatus.textContent = text;
+        uploadStatus.className = type;
+    }
+
+
+    function isValidImage(file) {
 
         const allowedTypes = [
             "image/jpeg",
@@ -46,163 +109,268 @@ document.addEventListener("DOMContentLoaded", async () => {
             "image/webp"
         ];
 
+        const maximumSize = 10 * 1024 * 1024;
+
+        return (
+            allowedTypes.includes(file.type) &&
+            file.size <= maximumSize
+        );
+    }
+
+
+    // =====================================
+    // IMAGE COUNT DISPLAY
+    // =====================================
+
+    function updateImageCounts() {
+
+        if (selectedThumbnailFile) {
+
+            thumbnailStatus.textContent =
+                `New thumbnail selected: ${selectedThumbnailFile.name}`;
+
+        } else if (existingThumbnailUrl) {
+
+            thumbnailStatus.textContent =
+                "Existing thumbnail will be kept.";
+
+        } else {
+
+            thumbnailStatus.textContent =
+                "No thumbnail selected.";
+        }
+
+
+        const totalGalleryImages =
+            existingImages.length + selectedFiles.length;
+
+        galleryImageCount.textContent =
+            `${totalGalleryImages} additional image${totalGalleryImages === 1 ? "" : "s"} selected.`;
+    }
+
+
+    // =====================================
+    // GET LEGACY GALLERY IMAGES
+    // =====================================
+
+    function getAdditionalImages(livery) {
+
+        const images = Array.isArray(livery.image_urls)
+            ? livery.image_urls
+            : [];
+
+        const thumbnail = livery.image_url || "";
+
+        if (!images.length) {
+            return [];
+        }
+
+        if (thumbnail && images[0] === thumbnail) {
+            return images.slice(1);
+        }
+
+        return thumbnail
+            ? images.filter(url => url !== thumbnail)
+            : [...images];
+    }
+
+
+    function getThumbnail(livery) {
+
+        if (livery.image_url) {
+            return livery.image_url;
+        }
+
+        const images = Array.isArray(livery.image_urls)
+            ? livery.image_urls
+            : [];
+
+        return images[0] || "";
+    }
+
+
+    // =====================================
+    // UPLOAD IMAGE TO SUPABASE STORAGE
+    // =====================================
+
+    async function uploadLiveryImage(file) {
+
+        const extension = file.name
+            .split(".")
+            .pop()
+            .toLowerCase();
+
+        const fileName =
+            `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.${extension}`;
+
+        const filePath = `fr-legends/${fileName}`;
+
+        const { error: uploadError } =
+            await supabaseClient.storage
+                .from("creator-assets")
+                .upload(filePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+        const { data } = supabaseClient.storage
+            .from("creator-assets")
+            .getPublicUrl(filePath);
+
+        return data.publicUrl;
+    }
+
+
+    // =====================================
+    // THUMBNAIL FILE SELECTION
+    // =====================================
+
+    function handleThumbnailSelection(file) {
+
+        if (!file) return;
+
+        if (!isValidImage(file)) {
+
+            showUploadStatus(
+                "Invalid thumbnail. Use JPG, PNG or WEBP under 10 MB.",
+                "error"
+            );
+
+            return;
+        }
+
+        selectedThumbnailFile = file;
+
+        showUploadStatus("");
+        updateImageCounts();
+    }
+
+
+    thumbnailInput.addEventListener("change", () => {
+
+        const file = thumbnailInput.files[0];
+
+        handleThumbnailSelection(file);
+
+        thumbnailInput.value = "";
+    });
+
+
+    // =====================================
+    // THUMBNAIL DRAG AND DROP
+    // =====================================
+
+    thumbnailDropZone.addEventListener("dragover", event => {
+
+        event.preventDefault();
+
+        thumbnailDropZone.classList.add("drag-over");
+    });
+
+
+    thumbnailDropZone.addEventListener("dragleave", event => {
+
+        event.preventDefault();
+
+        thumbnailDropZone.classList.remove("drag-over");
+    });
+
+
+    thumbnailDropZone.addEventListener("drop", event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        thumbnailDropZone.classList.remove("drag-over");
+
+        const file = event.dataTransfer.files[0];
+
+        handleThumbnailSelection(file);
+    });
+
+
+    // =====================================
+    // ADDITIONAL GALLERY IMAGE SELECTION
+    // =====================================
+
+    function handleGallerySelection(files) {
+
+        const newFiles = Array.from(files);
+
+        if (!newFiles.length) return;
+
         const validFiles = [];
 
-        for (const file of files) {
+        for (const file of newFiles) {
 
-            if (!allowedTypes.includes(file.type)) {
-                throw new Error(
-                    `${file.name}: Please use JPG, PNG or WEBP.`
-                );
-            }
+            if (!isValidImage(file)) {
 
-            if (file.size > 10 * 1024 * 1024) {
-                throw new Error(
-                    `${file.name}: Image must be smaller than 10 MB.`
+                showUploadStatus(
+                    `${file.name} was skipped. Use JPG, PNG or WEBP under 10 MB.`,
+                    "error"
                 );
+
+                continue;
             }
 
             validFiles.push(file);
         }
 
-        return validFiles;
+        selectedFiles.push(...validFiles);
+
+        updateImageCounts();
     }
 
-    // IMAGE PREVIEWS
-    function renderImagePreviews() {
-
-        imagePreview.innerHTML = "";
-
-        existingImages.forEach((url, index) => {
-
-            createPreviewCard(url, "Existing image", () => {
-
-                existingImages.splice(index, 1);
-                renderImagePreviews();
-
-            });
-
-        });
-
-        selectedFiles.forEach((file, index) => {
-
-            const url = URL.createObjectURL(file);
-
-            createPreviewCard(url, file.name, () => {
-
-                selectedFiles.splice(index, 1);
-                renderImagePreviews();
-
-            });
-
-        });
-
-    }
-
-    function createPreviewCard(url, name, removeCallback) {
-
-        const card = document.createElement("div");
-        card.className = "image-preview-item";
-
-        const image = document.createElement("img");
-        image.src = url;
-        image.alt = name;
-
-        const removeButton = document.createElement("button");
-        removeButton.type = "button";
-        removeButton.textContent = "REMOVE IMAGE";
-
-        removeButton.addEventListener("click", removeCallback);
-
-        card.appendChild(image);
-        card.appendChild(removeButton);
-
-        imagePreview.appendChild(card);
-
-    }
-
-    function addSelectedFiles(files) {
-
-        try {
-
-            const validFiles = validateFiles(files);
-
-            selectedFiles.push(...validFiles);
-
-            renderImagePreviews();
-
-            uploadStatus.textContent =
-                `${selectedFiles.length} new image(s) selected.`;
-
-        } catch (error) {
-
-            uploadStatus.textContent = error.message;
-
-        }
-
-    }
 
     imageFiles.addEventListener("change", () => {
 
-        addSelectedFiles(Array.from(imageFiles.files));
+        handleGallerySelection(imageFiles.files);
 
-        // Allow selecting the same file again.
         imageFiles.value = "";
-
     });
 
-    // DRAG AND DROP
-    dropZone.addEventListener("dragover", (event) => {
+
+    // =====================================
+    // GALLERY DRAG AND DROP
+    // =====================================
+
+    dropZone.addEventListener("dragover", event => {
 
         event.preventDefault();
+
         dropZone.classList.add("drag-over");
-
     });
 
-    dropZone.addEventListener("dragleave", () => {
 
-        dropZone.classList.remove("drag-over");
-
-    });
-
-    dropZone.addEventListener("drop", (event) => {
+    dropZone.addEventListener("dragleave", event => {
 
         event.preventDefault();
+
         dropZone.classList.remove("drag-over");
-
-        addSelectedFiles(Array.from(event.dataTransfer.files));
-
     });
 
-    // UPLOAD ONE IMAGE
-    async function uploadLiveryImage(file) {
 
-        const extension = file.name.split(".").pop().toLowerCase();
+    dropZone.addEventListener("drop", event => {
 
-        const fileName =
-            `fr-legends/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+        event.preventDefault();
+        event.stopPropagation();
 
-        const { error } = await supabaseClient.storage
-            .from("creator-assets")
-            .upload(fileName, file, {
-                cacheControl: "3600",
-                upsert: false
-            });
+        dropZone.classList.remove("drag-over");
 
-        if (error) throw error;
+        handleGallerySelection(event.dataTransfer.files);
+    });
 
-        const { data } = supabaseClient.storage
-            .from("creator-assets")
-            .getPublicUrl(fileName);
 
-        return data.publicUrl;
-
-    }
-
+    // =====================================
     // LOAD LIVERIES
-    async function loadLiveries() {
+    // =====================================
 
-        liveryList.textContent = "Loading liveries...";
+    async function loadLiveries() {
 
         const { data, error } = await supabaseClient
             .from("fr_legends_liveries")
@@ -211,8 +379,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error) {
 
-            liveryList.textContent =
-                "Could not load liveries: " + error.message;
+            console.error(error);
+
+            liveryList.innerHTML =
+                "<p>Could not load liveries.</p>";
 
             return;
         }
@@ -220,161 +390,394 @@ document.addEventListener("DOMContentLoaded", async () => {
         liveries = data || [];
 
         renderLiveries();
-
     }
 
-    // GET IMAGE ARRAY
-    function getLiveryImages(livery) {
 
-        if (Array.isArray(livery.image_urls) &&
-            livery.image_urls.length > 0) {
+    // =====================================
+    // RENDER CREATOR LIVERY LIST
+    // NO IMAGE THUMBNAILS
+    // =====================================
 
-            return livery.image_urls;
-
-        }
-
-        // Support older entries that only have image_url.
-        return livery.image_url ? [livery.image_url] : [];
-
-    }
-
-    // DISPLAY LIVERIES
     function renderLiveries() {
 
         liveryList.innerHTML = "";
 
-        if (liveries.length === 0) {
+        if (!liveries.length) {
 
-            liveryList.textContent = "No liveries added yet.";
+            liveryList.innerHTML =
+                "<p>No FR Legends liveries have been added yet.</p>";
+
             return;
-
         }
 
-        liveries.forEach((livery) => {
+
+        liveries.forEach(livery => {
 
             const card = document.createElement("div");
-            card.className = "creator-item";
 
-            const title = document.createElement("h3");
-            title.textContent = livery.title;
+            card.className = "livery-admin-card";
 
-            const description = document.createElement("p");
-            description.textContent = livery.description || "";
 
-            const imagesContainer = document.createElement("div");
-            imagesContainer.className = "image-preview-grid";
+            // IMAGE THUMBNAIL REMOVED FROM ADMIN LIST.
+            // ONLY TEXT AND MANAGEMENT BUTTONS ARE DISPLAYED.
 
-            getLiveryImages(livery).forEach((url) => {
+            card.innerHTML = `
 
-                const image = document.createElement("img");
+                <div class="livery-admin-details">
 
-                image.src = url;
-                image.alt = livery.title;
+                    <h3>${escapeHTML(livery.title)}</h3>
 
-                image.style.width = "100%";
-                image.style.height = "120px";
-                image.style.objectFit = "cover";
-                image.style.borderRadius = "10px";
+                    <p>${escapeHTML(livery.description)}</p>
 
-                imagesContainer.appendChild(image);
+                    <p class="livery-status">
 
-            });
+                        ${livery.published ? "Published" : "Draft"}
 
-            const status = document.createElement("p");
+                    </p>
 
-            status.textContent =
-                livery.published ? "🟢 PUBLISHED" : "🟡 DRAFT";
+                    <div class="livery-actions">
 
-            const editButton = document.createElement("button");
-            editButton.textContent = "EDIT";
+                        <button
+                            type="button"
+                            class="edit-button"
+                            data-action="edit"
+                            data-id="${livery.id}">
+                            Edit
+                        </button>
 
-            editButton.addEventListener("click", () => {
-                editLivery(livery);
-            });
+                        <button
+                            type="button"
+                            class="publish-button"
+                            data-action="publish"
+                            data-id="${livery.id}">
+                            ${livery.published ? "Unpublish" : "Publish"}
+                        </button>
 
-            const publishButton = document.createElement("button");
+                        <button
+                            type="button"
+                            class="delete-button"
+                            data-action="delete"
+                            data-id="${livery.id}">
+                            Delete
+                        </button>
 
-            publishButton.textContent =
-                livery.published ? "UNPUBLISH" : "PUBLISH";
+                    </div>
 
-            publishButton.addEventListener("click", () => {
-                togglePublish(livery);
-            });
+                </div>
 
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "DELETE";
-
-            deleteButton.addEventListener("click", () => {
-                deleteLivery(livery);
-            });
-
-            card.appendChild(title);
-            card.appendChild(description);
-            card.appendChild(imagesContainer);
-            card.appendChild(status);
-            card.appendChild(editButton);
-            card.appendChild(publishButton);
-            card.appendChild(deleteButton);
+            `;
 
             liveryList.appendChild(card);
-
         });
-
     }
 
-    // ADD OR UPDATE LIVERY
-    form.addEventListener("submit", async (event) => {
+
+    // =====================================
+    // EDIT LIVERY
+    // =====================================
+
+    function editLivery(id) {
+
+        const livery = liveries.find(item => item.id === id);
+
+        if (!livery) return;
+
+        editingId = id;
+
+        titleInput.value = livery.title || "";
+        descriptionInput.value = livery.description || "";
+
+        windowCodeInput.value =
+            livery.window_livery_code || "";
+
+        bodyCodeInput.value =
+            livery.body_livery_code || "";
+
+        publishedInput.checked = !!livery.published;
+
+
+        // LOAD EXISTING THUMBNAIL.
+        existingThumbnailUrl = getThumbnail(livery);
+
+        selectedThumbnailFile = null;
+
+
+        // LOAD ONLY ADDITIONAL GALLERY IMAGES.
+        existingImages = getAdditionalImages(livery);
+
+        selectedFiles = [];
+
+
+        formHeading.textContent = "EDIT FR LEGENDS LIVERY";
+
+        submitButton.textContent = "UPDATE LIVERY";
+
+        cancelButton.style.display = "inline-block";
+
+
+        showMessage("");
+        showUploadStatus("");
+
+        updateImageCounts();
+
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+
+    // =====================================
+    // PUBLISH / UNPUBLISH
+    // =====================================
+
+    async function togglePublish(id) {
+
+        const livery = liveries.find(item => item.id === id);
+
+        if (!livery) return;
+
+        const { error } = await supabaseClient
+            .from("fr_legends_liveries")
+            .update({
+                published: !livery.published
+            })
+            .eq("id", id);
+
+        if (error) {
+
+            console.error(error);
+
+            showMessage(
+                "Could not update publishing status.",
+                "error"
+            );
+
+            return;
+        }
+
+        showMessage(
+            livery.published
+                ? "Livery unpublished successfully."
+                : "Livery published successfully."
+        );
+
+        await loadLiveries();
+    }
+
+
+    // =====================================
+    // DELETE LIVERY
+    // =====================================
+
+    async function deleteLivery(id) {
+
+        const confirmed = confirm(
+            "Are you sure you want to delete this livery?"
+        );
+
+        if (!confirmed) return;
+
+        const { error } = await supabaseClient
+            .from("fr_legends_liveries")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+
+            console.error(error);
+
+            showMessage(
+                "Could not delete this livery.",
+                "error"
+            );
+
+            return;
+        }
+
+        showMessage("Livery deleted successfully.");
+
+        await loadLiveries();
+    }
+
+
+    // =====================================
+    // LIST BUTTON EVENTS
+    // =====================================
+
+    liveryList.addEventListener("click", async event => {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "edit") {
+            editLivery(id);
+        }
+
+        if (action === "publish") {
+            await togglePublish(id);
+        }
+
+        if (action === "delete") {
+            await deleteLivery(id);
+        }
+    });
+
+
+    // =====================================
+    // SAVE / UPDATE LIVERY
+    // =====================================
+
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        message.textContent = "";
-        uploadStatus.textContent = "";
+        const title = titleInput.value.trim();
+
+        const description = descriptionInput.value.trim();
+
+        if (!title) {
+
+            showMessage(
+                "Please enter a livery title.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // A NEW LIVERY MUST HAVE A THUMBNAIL.
+        if (!editingId && !selectedThumbnailFile) {
+
+            showMessage(
+                "Please select a main thumbnail image.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // VALIDATE THE THUMBNAIL AGAIN.
+        if (
+            selectedThumbnailFile &&
+            !isValidImage(selectedThumbnailFile)
+        ) {
+
+            showMessage(
+                "The thumbnail image is invalid.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // VALIDATE GALLERY IMAGES AGAIN.
+        if (!selectedFiles.every(isValidImage)) {
+
+            showMessage(
+                "One or more gallery images are invalid.",
+                "error"
+            );
+
+            return;
+        }
+
 
         submitButton.disabled = true;
 
+        submitButton.textContent = editingId
+            ? "UPDATING..."
+            : "UPLOADING...";
+
+        showMessage("");
+        showUploadStatus("Preparing images...");
+
+
         try {
 
-            let finalImages = [...existingImages];
+            // =====================================
+            // UPLOAD / KEEP THUMBNAIL
+            // =====================================
 
-            if (selectedFiles.length > 0) {
+            let thumbnailUrl = existingThumbnailUrl;
 
-                for (let i = 0; i < selectedFiles.length; i++) {
+            if (selectedThumbnailFile) {
 
-                    uploadStatus.textContent =
-                        `Uploading image ${i + 1} of ${selectedFiles.length}...`;
+                showUploadStatus("Uploading thumbnail...");
 
-                    const url = await uploadLiveryImage(selectedFiles[i]);
-
-                    finalImages.push(url);
-
-                }
-
+                thumbnailUrl = await uploadLiveryImage(
+                    selectedThumbnailFile
+                );
             }
 
-            if (finalImages.length === 0) {
 
-                throw new Error("Please add at least one vehicle image.");
+            if (!thumbnailUrl) {
 
+                throw new Error(
+                    "A thumbnail image is required."
+                );
             }
+
+
+            // =====================================
+            // UPLOAD ADDITIONAL GALLERY IMAGES
+            // =====================================
+
+            const finalGalleryImages = [...existingImages];
+
+            for (let i = 0; i < selectedFiles.length; i++) {
+
+                showUploadStatus(
+                    `Uploading gallery image ${i + 1} of ${selectedFiles.length}...`
+                );
+
+                const imageUrl = await uploadLiveryImage(
+                    selectedFiles[i]
+                );
+
+                finalGalleryImages.push(imageUrl);
+            }
+
+
+            // =====================================
+            // DATABASE DATA
+            // =====================================
 
             const liveryData = {
 
-                title: titleInput.value.trim(),
+                title: title,
 
-                description: descriptionInput.value.trim(),
+                description: description,
 
-                image_urls: finalImages,
+                // ONE MAIN THUMBNAIL.
+                image_url: thumbnailUrl,
 
-                // Keep the first image in the old column for compatibility.
-                image_url: finalImages[0],
+                // ONLY ADDITIONAL GALLERY IMAGES.
+                image_urls: finalGalleryImages,
 
-                window_livery_code: windowCodeInput.value.trim(),
+                window_livery_code:
+                    windowCodeInput.value.trim(),
 
-                body_livery_code: bodyCodeInput.value.trim(),
+                body_livery_code:
+                    bodyCodeInput.value.trim(),
 
                 published: publishedInput.checked
-
             };
+
+
+            // =====================================
+            // INSERT OR UPDATE
+            // =====================================
+
+            let databaseError = null;
+
 
             if (editingId) {
 
@@ -383,9 +786,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     .update(liveryData)
                     .eq("id", editingId);
 
-                if (error) throw error;
-
-                message.textContent = "Livery updated successfully!";
+                databaseError = error;
 
             } else {
 
@@ -393,11 +794,26 @@ document.addEventListener("DOMContentLoaded", async () => {
                     .from("fr_legends_liveries")
                     .insert([liveryData]);
 
-                if (error) throw error;
-
-                message.textContent = "Livery added successfully!";
-
+                databaseError = error;
             }
+
+
+            if (databaseError) {
+                throw databaseError;
+            }
+
+
+            // =====================================
+            // SUCCESS
+            // =====================================
+
+            showMessage(
+                editingId
+                    ? "Livery updated successfully!"
+                    : "New livery added successfully!"
+            );
+
+            showUploadStatus("");
 
             resetForm();
 
@@ -405,132 +821,79 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         } catch (error) {
 
-            message.textContent = "Error: " + error.message;
+            console.error(error);
+
+            showMessage(
+                error.message || "Something went wrong while saving.",
+                "error"
+            );
+
+            showUploadStatus(
+                "Please check the images and try again.",
+                "error"
+            );
 
         } finally {
 
             submitButton.disabled = false;
-            uploadStatus.textContent = "";
 
+            submitButton.textContent = editingId
+                ? "UPDATE LIVERY"
+                : "ADD LIVERY";
         }
-
     });
 
-    // EDIT LIVERY
-    function editLivery(livery) {
 
-        editingId = livery.id;
-
-        titleInput.value = livery.title;
-
-        descriptionInput.value = livery.description || "";
-
-        windowCodeInput.value = livery.window_livery_code || "";
-
-        bodyCodeInput.value = livery.body_livery_code || "";
-
-        existingImages = [...getLiveryImages(livery)];
-
-        selectedFiles = [];
-
-        imageFiles.value = "";
-
-        renderImagePreviews();
-
-        publishedInput.checked = livery.published;
-
-        formHeading.textContent = "EDIT LIVERY";
-
-        submitButton.textContent = "SAVE CHANGES";
-
-        cancelButton.hidden = false;
-
-        message.textContent = "Editing: " + livery.title;
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-
-    }
-
-    // PUBLISH OR UNPUBLISH
-    async function togglePublish(livery) {
-
-        const { error } = await supabaseClient
-            .from("fr_legends_liveries")
-            .update({
-                published: !livery.published
-            })
-            .eq("id", livery.id);
-
-        if (error) {
-
-            alert("Could not update livery: " + error.message);
-            return;
-
-        }
-
-        await loadLiveries();
-
-    }
-
-    // DELETE LIVERY
-    async function deleteLivery(livery) {
-
-        if (!confirm(`Are you sure you want to delete "${livery.title}"?`)) {
-            return;
-        }
-
-        const { error } = await supabaseClient
-            .from("fr_legends_liveries")
-            .delete()
-            .eq("id", livery.id);
-
-        if (error) {
-
-            alert("Could not delete livery: " + error.message);
-            return;
-
-        }
-
-        if (editingId === livery.id) {
-            resetForm();
-        }
-
-        await loadLiveries();
-
-    }
-
+    // =====================================
     // RESET FORM
+    // =====================================
+
     function resetForm() {
 
         form.reset();
 
         editingId = null;
 
+        selectedThumbnailFile = null;
+        existingThumbnailUrl = "";
+
         selectedFiles = [];
         existingImages = [];
 
+        thumbnailInput.value = "";
         imageFiles.value = "";
 
-        imagePreview.innerHTML = "";
-
-        uploadStatus.textContent = "";
-
-        formHeading.textContent = "ADD NEW LIVERY";
+        formHeading.textContent = "ADD NEW FR LEGENDS LIVERY";
 
         submitButton.textContent = "ADD LIVERY";
 
-        cancelButton.hidden = true;
+        cancelButton.style.display = "none";
 
-        message.textContent = "";
+        showMessage("");
+        showUploadStatus("");
 
+        updateImageCounts();
     }
 
-    cancelButton.addEventListener("click", resetForm);
 
+    // =====================================
+    // CANCEL EDIT
+    // =====================================
+
+    cancelButton.addEventListener("click", () => {
+
+        resetForm();
+    });
+
+
+    // =====================================
     // INITIAL LOAD
+    // =====================================
+
+    updateImageCounts();
+
+    cancelButton.style.display = "none";
+
     await loadLiveries();
 
 });

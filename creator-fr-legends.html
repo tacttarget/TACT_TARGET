@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,7 +12,7 @@
     <style>
         .image-drop-zone {
             width: 100%;
-            min-height: 190px;
+            min-height: 160px;
             margin: 15px 0;
             padding: 25px;
             border: 2px dashed #B6FF00;
@@ -49,42 +48,25 @@
             display: none;
         }
 
-        .image-preview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 12px;
-            margin: 15px 0;
-        }
-
-        .image-preview-item {
-            position: relative;
-            border: 1px solid rgba(182, 255, 0, 0.35);
-            border-radius: 12px;
-            overflow: hidden;
-            background: rgba(0, 0, 0, 0.4);
-        }
-
-        .image-preview-item img {
-            width: 100%;
-            height: 115px;
-            object-fit: cover;
+        .form-label {
             display: block;
+            margin: 20px 0 8px;
+            color: #B6FF00;
+            font-weight: bold;
         }
 
-        .image-preview-item button {
-            width: 100%;
-            padding: 8px;
-            margin: 0;
-            border-radius: 0;
-            font-size: 12px;
+        .image-count {
+            color: #B6FF00;
+            font-size: 13px;
+            margin: 10px 0 20px;
+            text-align: center;
         }
 
         .code-field {
             margin: 20px 0;
         }
 
-        .code-field label,
-        .form-label {
+        .code-field label {
             display: block;
             margin: 12px 0 8px;
             color: #B6FF00;
@@ -135,18 +117,41 @@
                     placeholder="Livery description (optional)"
                 ></textarea>
 
-                <!-- MULTIPLE LIVERY IMAGES -->
-                <label class="form-label">Vehicle Images</label>
+                <!-- MAIN THUMBNAIL -->
+                <label class="form-label">MAIN THUMBNAIL IMAGE</label>
+
+                <label
+                    for="liveryThumbnail"
+                    class="image-drop-zone"
+                    id="thumbnailDropZone"
+                >
+                    <strong>SELECT THUMBNAIL IMAGE</strong>
+                    <span>Choose ONE image to represent this car.</span>
+                    <span>JPG, PNG or WEBP — Max 10 MB</span>
+
+                    <input
+                        type="file"
+                        id="liveryThumbnail"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+                </label>
+
+                <p id="thumbnailStatus" class="image-count">
+                    No thumbnail selected.
+                </p>
+
+                <!-- ADDITIONAL GALLERY IMAGES -->
+                <label class="form-label">ADDITIONAL CAR IMAGES</label>
 
                 <label
                     for="liveryImageFiles"
                     class="image-drop-zone"
                     id="liveryDropZone"
                 >
-                    <strong>DRAG & DROP YOUR VEHICLE IMAGES HERE</strong>
-                    <span>Or click here to select multiple images</span>
+                    <strong>ADD CAR GALLERY IMAGES</strong>
+                    <span>Select multiple images of your car.</span>
                     <span>Front, back, sides, details, etc.</span>
-                    <span>Supported formats: JPG, PNG, WEBP — Max 10 MB each</span>
+                    <span>JPG, PNG or WEBP — Max 10 MB each</span>
 
                     <input
                         type="file"
@@ -156,7 +161,9 @@
                     >
                 </label>
 
-                <div id="liveryImagePreview" class="image-preview-grid"></div>
+                <p id="galleryImageCount" class="image-count">
+                    0 additional images selected.
+                </p>
 
                 <p id="imageUploadStatus"></p>
 
